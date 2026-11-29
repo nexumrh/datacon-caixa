@@ -68,7 +68,7 @@ function Raiz() { const s = useSessao(); if (s.carregando) return null; return <
 ReactDOM.createRoot(document.getElementById('raiz')!).render(
   <React.StrictMode><ProvedorToast><ProvedorSessao><BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/$/, '') || undefined}><Routes>
     <Route path="/" element={<Raiz />} />
-    <Route path="/entrar" element={<Entrar sub="DATACON CAIXA" semCadastro />} />
+    <Route path="/entrar" element={<Entrar sub="CAIXA" semCadastro caixa />} />
     <Route path="/ativar" element={<Ativar />} />
     <Route path="/empresas" element={<Exige><Empresas /></Exige>} />
     <Route path="/plataforma/*" element={<Exige><PortalCaixa /></Exige>} />
