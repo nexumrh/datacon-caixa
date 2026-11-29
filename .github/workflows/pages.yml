@@ -16,7 +16,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - name: Compilar
-        env: { VITE_BASE: /datacon-caixa/, VITE_SERVIDOR_URL: "${{ vars.SERVIDOR_URL }}" }
+        env: { VITE_BASE: /datacon-caixa/, VITE_SERVIDOR_URL: "${{ vars.SERVIDOR_URL || 'https://datacon.nexumrh1.workers.dev' }}" }
         run: |
           test -n "$VITE_SERVIDOR_URL" || { echo "Falta a variável SERVIDOR_URL (endereço do Worker)."; exit 1; }
           npm ci && npx tsc -p tsconfig.json --noEmit && npx vite build --mode pages
