@@ -1,0 +1,7 @@
+{
+  "projects": { "homolog": "datacon-homolog", "prod": "datacon-prod", "default": "datacon-homolog" },
+  "targets": {
+    "datacon-homolog": { "hosting": { "caixa": ["datacon-caixa-homolog"] } },
+    "datacon-prod": { "hosting": { "caixa": ["datacon-caixa"] } }
+  }
+}

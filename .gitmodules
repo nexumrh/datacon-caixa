@@ -1,0 +1,3 @@
+[submodule "datacon"]
+	path = datacon
+	url = https://github.com/nexumrh/datacon

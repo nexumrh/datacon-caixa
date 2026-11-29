@@ -1,0 +1,29 @@
+# Publica o portal do caixa (manual). Escolha homologação ou produção.
+# Segredos: FIREBASE_SA_HOMOLOG / FIREBASE_SA_PROD e ENV_CAIXA_HOMOLOG / ENV_CAIXA_PROD (conteúdo do .env do ambiente).
+name: Publicar
+on:
+  workflow_dispatch:
+    inputs:
+      ambiente: { description: 'homolog ou prod', required: true, default: 'homolog', type: choice, options: [homolog, prod] }
+concurrency: publicar-caixa
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { submodules: true }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Credenciais (só nesta execução)
+        env:
+          SA: ${{ inputs.ambiente == 'prod' && secrets.FIREBASE_SA_PROD || secrets.FIREBASE_SA_HOMOLOG }}
+          ENVC: ${{ inputs.ambiente == 'prod' && secrets.ENV_CAIXA_PROD || secrets.ENV_CAIXA_HOMOLOG }}
+        run: |
+          printf '%s' "$SA" > "$RUNNER_TEMP/sa.json"
+          printf '%s' "$ENVC" > ".env.${{ inputs.ambiente }}"
+      - run: npm ci && npm run build:${{ inputs.ambiente }}
+      - name: Publicar
+        env: { GOOGLE_APPLICATION_CREDENTIALS: "${{ runner.temp }}/sa.json" }
+        run: npx -y firebase-tools@13 deploy --project ${{ inputs.ambiente }} --only hosting:caixa --non-interactive
+      - if: always()
+        run: rm -f "$RUNNER_TEMP/sa.json" .env.homolog .env.prod
