@@ -12,6 +12,7 @@ import { ProvedorSessao, useSessao } from '@app/sessao';
 import { ProvedorToast, Aviso, Marca } from '@app/ui';
 import Casca, { ItemMenu } from '@app/Casca';
 import Entrar from '@app/paginas/Entrar';
+import Codigo from '@app/paginas/Codigo';
 import Ativar from '@app/paginas/Ativar';
 import Empresas from '@app/paginas/Empresas';
 import Seguranca from '@app/paginas/Seguranca';
@@ -21,7 +22,7 @@ import { iniciarContingencia } from '@app/contingencia';
 
 const SISTEMA = String(import.meta.env.VITE_URL_SISTEMA || '');
 iniciarContingencia();
-if ('serviceWorker' in navigator && import.meta.env.PROD) addEventListener('load', () => { navigator.serviceWorker.register('/sw.js').catch(() => null); });
+if ('serviceWorker' in navigator && import.meta.env.PROD) addEventListener('load', () => { navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`, { scope: import.meta.env.BASE_URL }).catch(() => null); });
 
 function Fora({ titulo, texto }: { titulo: string; texto: string }) {
   const s = useSessao();
@@ -58,13 +59,14 @@ function Exige({ children, empresa }: { children: JSX.Element; empresa?: boolean
   const s = useSessao();
   if (s.carregando) return <div className="acesso"><div className="card"><p className="mut">Carregando…</p></div></div>;
   if (!s.user) return <Navigate to="/entrar" replace />;
+  if (s.precisaCodigo) return <Codigo sub="DATACON CAIXA" />;
   if (empresa && !s.tid && !s.plat) return <Navigate to="/empresas" replace />;
   return children;
 }
 function Raiz() { const s = useSessao(); if (s.carregando) return null; return <Navigate to={!s.user ? '/entrar' : s.tid || s.plat ? '/app' : '/empresas'} replace />; }
 
 ReactDOM.createRoot(document.getElementById('raiz')!).render(
-  <React.StrictMode><ProvedorToast><ProvedorSessao><BrowserRouter><Routes>
+  <React.StrictMode><ProvedorToast><ProvedorSessao><BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/$/, '') || undefined}><Routes>
     <Route path="/" element={<Raiz />} />
     <Route path="/entrar" element={<Entrar sub="DATACON CAIXA" semCadastro />} />
     <Route path="/ativar" element={<Ativar />} />
