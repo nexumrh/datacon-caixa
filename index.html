@@ -222,7 +222,7 @@ const SERVIDOR = (SERVIDOR_INJ.startsWith('__') ? 'https://datacon.nexumrh1.work
 const AMBIENTE = 'HOMOLOGAÇÃO';
 const URL_SISTEMA = 'https://nexumrh.github.io/datacon';
 const DOMINIO_CPF = 'cpf.datacon.app';
-const VERSAO = '3.2.0';
+const VERSAO = '3.2.1';
 
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
 import { getAuth, signInWithEmailAndPassword, signOut, sendPasswordResetEmail, reauthenticateWithCredential, EmailAuthProvider } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
@@ -1571,8 +1571,8 @@ function formFuncionario() {
 }
 /** Mostra o resultado do envio do acesso: e-mail pelo Brevo e, sempre, o link para mandar pelo WhatsApp. */
 function mostrarAcesso(p, r) {
-  const caixa = p?.papel === 'CAIXA', url = caixa ? location.origin + location.pathname : URL_SISTEMA;
-  const msg = `Olá, ${String(p?.nome || '').split(' ')[0]}! Este é o seu acesso ao ${caixa ? 'DATACON CAIXA' : 'DATACON'}.\n\n1. Crie a sua senha: ${r.link}\n\n2. Depois entre em ${url} com o seu CPF e a senha criada.`;
+  const caixa = p?.papel === 'CAIXA', url = caixa ? location.origin + location.pathname : `https://nexumrh.github.io/${({ GERENTE: 'datacon-gerente', VENDEDOR: 'datacon-vendedor' })[p?.papel] || 'datacon-admin'}/`;
+  const msg = `Olá, ${String(p?.nome || '').split(' ')[0]}! Este é o seu acesso ao ${caixa ? 'DATACON CAIXA' : 'DATACON'}.\n\n1. Crie a sua senha: ${r.link}\n\n2. Depois entre em ${url} com o seu ${p?.papel === 'ADMIN' ? 'e-mail' : 'CPF'} e a senha criada.`;
   const zap = soDig(p?.telefone || ''); 
   modal({ titulo: 'Acesso enviado', classe: 'medio', corpo: `<div class="col">
     ${r.emailEnviado ? `<div class="aviso ok">${ic('email', 16)} E-mail enviado para <b>${esc(p?.email || '')}</b> pelo Brevo, com o link para criar a senha.</div>`
