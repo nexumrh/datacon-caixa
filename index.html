@@ -1571,7 +1571,7 @@ function formFuncionario() {
 }
 /** Mostra o resultado do envio do acesso: e-mail pelo Brevo e, sempre, o link para mandar pelo WhatsApp. */
 function mostrarAcesso(p, r) {
-  const caixa = p?.papel === 'CAIXA', url = caixa ? location.origin + location.pathname : `https://nexumrh.github.io/${({ GERENTE: 'datacon-gerente', VENDEDOR: 'datacon-vendedor' })[p?.papel] || 'datacon-admin'}/`;
+  const caixa = p?.papel === 'CAIXA', url = caixa ? location.origin + location.pathname : `https://nexumrh.github.io/${({ GERENTE: 'gerente-datacon', VENDEDOR: 'vendedor-datacon' })[p?.papel] || 'administrador'}/`;
   const msg = `Olá, ${String(p?.nome || '').split(' ')[0]}! Este é o seu acesso ao ${caixa ? 'DATACON CAIXA' : 'DATACON'}.\n\n1. Crie a sua senha: ${r.link}\n\n2. Depois entre em ${url} com o seu ${p?.papel === 'ADMIN' ? 'e-mail' : 'CPF'} e a senha criada.`;
   const zap = soDig(p?.telefone || ''); 
   modal({ titulo: 'Acesso enviado', classe: 'medio', corpo: `<div class="col">
