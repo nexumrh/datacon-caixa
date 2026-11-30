@@ -1,5 +1,6 @@
 # Portal do caixa no GitHub Pages (grátis): https://nexumrh.github.io/datacon-caixa/
-# Antes da 1ª vez: Settings > Pages > Source = "GitHub Actions"; Variables: SERVIDOR_URL = endereço do Worker do DATACON.
+# Arquivo único (index.html), sem compilação. O endereço do servidor (Worker do DATACON) vem da variável
+# SERVIDOR_URL do repositório (Settings > Secrets and variables > Actions > Variables) e é gravado na página aqui.
 name: Site (GitHub Pages)
 on:
   push: { branches: [main] }
@@ -12,15 +13,21 @@ jobs:
     environment: { name: github-pages, url: "${{ steps.deploy.outputs.page_url }}" }
     steps:
       - uses: actions/checkout@v4
-        with: { submodules: true }
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - name: Compilar
-        env: { VITE_BASE: /datacon-caixa/, VITE_SERVIDOR_URL: "${{ vars.SERVIDOR_URL || 'https://datacon.nexumrh1.workers.dev' }}" }
+      - name: Conferir o JavaScript da página
         run: |
-          test -n "$VITE_SERVIDOR_URL" || { echo "Falta a variável SERVIDOR_URL (endereço do Worker)."; exit 1; }
-          npm ci && npx tsc -p tsconfig.json --noEmit && npx vite build --mode pages
+          node -e "const s=require('fs').readFileSync('index.html','utf8');const m=s.match(/<script type=\"module\">([\s\S]*)<\/script>/);require('fs').writeFileSync('/tmp/pagina.mjs',m[1])"
+          node --check /tmp/pagina.mjs
+          node --check sw.js
+      - name: Montar o site
+        env: { SERVIDOR_URL: "${{ vars.SERVIDOR_URL || 'https://datacon.nexumrh1.workers.dev' }}" }
+        run: |
+          mkdir _site
+          cp index.html 404.html sw.js manifest.webmanifest icone.svg icone-192.png icone-512.png icone-mascara-512.png apple-touch-icon.png _site/
+          sed -i "s#__SERVIDOR_URL__#${SERVIDOR_URL%/}#" _site/index.html
+          grep -q "__SERVIDOR_URL__" _site/index.html && { echo "Endereço do servidor não foi gravado."; exit 1; } || true
       - uses: actions/upload-pages-artifact@v3
-        with: { path: dist }
+        with: { path: _site }
       - id: deploy
         uses: actions/deploy-pages@v4

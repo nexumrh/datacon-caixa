@@ -1,6 +1,6 @@
 {
-  "name": "DATACON CAIXA", "short_name": "CAIXA", "description": "Caixa das lojas DATACON",
-  "id": "./", "start_url": "./app", "scope": "./", "display": "standalone", "lang": "pt-BR",
+  "name": "DATACON CAIXA", "short_name": "CAIXA", "description": "Frente de caixa das lojas DATACON: lançamento de produtos, recebimentos, sangria e fechamento",
+  "id": "./", "start_url": "./", "scope": "./", "display": "standalone", "orientation": "any", "lang": "pt-BR",
   "background_color": "#F4F6FA", "theme_color": "#0B1F3A",
   "icons": [
     { "src": "./icone.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
