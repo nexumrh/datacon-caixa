@@ -199,6 +199,18 @@ details summary{color:var(--pri)}
   .en-faixa{flex-direction:column;align-items:stretch}.en-faixa>div{padding:10px 18px;font-size:14px}.en-faixa>div+div{border-left:0;border-top:1px solid rgba(160,195,255,.2)}
 }
 @media (min-width:600px) and (max-width:900px){.en-painel{align-self:center;width:460px}}
+
+/* Atendimento (bolinha de chat), igual ao dos portais e da NexumCell */
+.chb{position:fixed;right:20px;bottom:20px;z-index:120;width:56px;height:56px;border-radius:50%;border:0;background:#0C1B3A;color:#fff;box-shadow:0 8px 24px rgba(10,23,51,.35);cursor:pointer;display:grid;place-items:center}
+.chb i{position:absolute;top:3px;right:3px;width:13px;height:13px;border-radius:50%;background:#EF4444;border:2px solid #fff;display:none}.chb.novo i{display:block}
+.chp{position:fixed;right:20px;bottom:88px;z-index:121;width:min(380px,calc(100vw - 24px));height:min(600px,calc(100vh - 120px));background:#fff;border-radius:16px;box-shadow:0 18px 50px rgba(10,23,51,.3);display:flex;flex-direction:column;overflow:hidden;font-size:14px;color:#14203D}
+.chp .h{background:#0C1B3A;color:#fff;padding:12px 14px;display:flex;align-items:center;gap:6px}.chp .h b{flex:1;line-height:1.2}.chp .h small{display:block;font-weight:400;opacity:.8;font-size:12px}.chp .h button{background:none;border:0;color:#fff;cursor:pointer;padding:4px 6px;font-size:18px}
+.chp .c{flex:1;overflow:auto;padding:12px;background:#F4F6FB}.chp .m{display:flex;margin:6px 0}.chp .m .bb{max-width:84%;padding:9px 12px;border-radius:14px;white-space:pre-wrap;background:#fff;border:1px solid #E3E8F2}
+.chp .m.user{justify-content:flex-end}.chp .m.user .bb{background:var(--pri);color:#fff;border-color:var(--pri)}.chp .m.atendente .bb{border-color:#F2B34A;background:#FFF8EA}
+.chp .ops{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.chp .ops button{border:1px solid var(--pri);color:var(--pri);background:#fff;border-radius:99px;padding:6px 11px;cursor:pointer;font:600 13px inherit;font-family:inherit}
+.chp .ini{display:block;width:100%;margin:10px 0 0;padding:11px;border-radius:10px;border:0;background:var(--pri);color:#fff;font:700 14px inherit;font-family:inherit;cursor:pointer}
+.chp .in{display:flex;gap:8px;padding:10px;border-top:1px solid #E3E8F2}.chp .in textarea{flex:1;resize:none;border:1px solid #D5DCEA;border-radius:10px;padding:9px;font:inherit;min-height:40px}.chp .in button{border:0;background:var(--pri);color:#fff;border-radius:10px;width:44px;cursor:pointer}
+.chp .in.off{opacity:.5;pointer-events:none}.chp .dia{text-align:center;font-size:12px;color:#8A93A8;margin:8px 0}.chp .lst button{display:block;width:100%;text-align:left;background:#fff;border:1px solid #E3E8F2;border-radius:10px;padding:10px;margin:6px 0;cursor:pointer;font:inherit}
 </style>
 </head>
 <body>
@@ -222,7 +234,7 @@ const SERVIDOR = (SERVIDOR_INJ.startsWith('__') ? 'https://datacon.nexumrh1.work
 const AMBIENTE = 'HOMOLOGAÇÃO';
 const URL_SISTEMA = 'https://nexumrh.github.io/datacon';
 const DOMINIO_CPF = 'cpf.datacon.app';
-const VERSAO = '3.5.0';
+const VERSAO = '3.6.0';
 
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
 import { getAuth, signInWithEmailAndPassword, signInWithCustomToken, signOut, sendPasswordResetEmail, reauthenticateWithCredential, EmailAuthProvider } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
@@ -676,7 +688,7 @@ function aoMudarEstoque() { if (S.aba === 'pdv' && $('#pdvBusca')) { renderCarri
    CASCA (menu lateral, topo, atalhos)
    ============================================================================================ */
 const ABAS = [
-  { k: 'pdv', t: 'Lançar produtos', i: 'carrinho', g: 'Frente de caixa', tk: 'F2', cx: true },
+  { k: 'pdv', t: 'Abrir caixa', i: 'carrinho', g: 'Frente de caixa', oculto: true },
   { k: 'receber', t: 'Receber vendas', i: 'receber', g: 'Frente de caixa', tk: 'F9', cx: true, badge: () => (S.fila || []).filter((v) => v.status !== 'DESCONTO_PENDENTE').length },
   { k: 'estornos', t: 'Estornos', i: 'estorno', g: 'Frente de caixa', cx: true, badge: () => (S.estornos || []).length },
   { k: 'consulta', t: 'Consulta de preço', i: 'etiqueta', g: 'Frente de caixa', tk: 'F3' },
@@ -688,16 +700,16 @@ const ABAS = [
   { k: 'lojas', t: 'Lojas', i: 'loja', g: 'Administração', ver: () => pode('lojas.cadastrar') || pode('lojas.alterar') },
   { k: 'equipe', t: 'Equipe e acessos', i: 'equipe', g: 'Administração', ver: () => pode('usuarios.cadastrar'), badge: () => S.pendentesEquipe || 0, semCx: true },
   { k: 'liberacoes', t: 'Liberações do caixa', i: 'chave', g: 'Administração', ver: () => pode('configuracoes.alterar') },
-  { k: 'atalhos', t: 'Atalhos e ajuda', i: 'teclado', g: 'Sistema', tk: 'F1' },
   { k: 'config', t: 'Preferências', i: 'config', g: 'Sistema' },
 ];
 function montarCasca() {
   const m = S.membro;
   assinarAdmin();
+  setTimeout(montarChat, 0);
   $('#raiz').innerHTML = `<div class="casca"><nav class="lateral">
     ${MARCA()}
     <div class="sub">${esc(S.empresa.nome || '')}</div>
-    ${ABAS.filter((a) => !a.ver || a.ver()).map((a, n, l) => `${a.g !== l[n - 1]?.g ? `<div class="grupo">${a.g}</div>` : ''}<button class="item" data-aba="${a.k}">${ic(a.i)}<span>${a.t}</span>${a.badge ? '<span class="bd esconde"></span>' : a.tk ? `<span class="tk">${a.tk}</span>` : ''}</button>`).join('')}
+    ${ABAS.filter((a) => !a.oculto && (!a.ver || a.ver())).map((a, n, l) => `${a.g !== l[n - 1]?.g ? `<div class="grupo">${a.g}</div>` : ''}<button class="item" data-aba="${a.k}">${ic(a.i)}<span>${a.t}</span>${a.badge ? '<span class="bd esconde"></span>' : a.tk ? `<span class="tk">${a.tk}</span>` : ''}</button>`).join('')}
     <div class="rodape"><div class="who">${esc(m.nome)}</div><div class="role">${esc(NOME_PAPEL[m.papel] || m.papel)}</div><div class="role" style="margin-top:6px;font-size:12px">v${VERSAO}${AMBIENTE ? ' · ' + esc(AMBIENTE) : ''}</div></div>
   </nav><div class="principal">
     <div id="faixa"></div>
@@ -747,7 +759,7 @@ function irPara(k) {
 }
 function renderAba() {
   const c = $('#conteudo'); if (!c) return;
-  const f = { pdv: S.cx ? telaPdv : telaAbrir, receber: telaReceber, estornos: telaEstornos, lojas: telaLojas, equipe: telaEquipe, liberacoes: telaLiberacoes, consulta: telaConsulta, resumo: telaResumo, movimentos: telaMovimentos, vendasCx: telaVendasCx, fechar: telaFechar, relatorio: telaRelatorio, atalhos: telaAtalhos, config: telaConfig }[S.aba];
+  const f = { pdv: S.cx ? (el) => { S.aba = 'receber'; $$('.lateral [data-aba]').forEach((b) => b.classList.toggle('ativo', b.dataset.aba === 'receber')); if ($('#tTitulo')) $('#tTitulo').textContent = 'Receber vendas'; telaReceber(el); } : telaAbrir, receber: telaReceber, estornos: telaEstornos, lojas: telaLojas, equipe: telaEquipe, liberacoes: telaLiberacoes, consulta: telaConsulta, resumo: telaResumo, movimentos: telaMovimentos, vendasCx: telaVendasCx, fechar: telaFechar, relatorio: telaRelatorio, atalhos: telaAtalhos, config: telaConfig }[S.aba];
   c.style.padding = ''; f(c); atualizarTopo();
 }
 function focoPadrao() { if (S.aba === 'pdv') $('#pdvBusca')?.focus(); }
@@ -1042,10 +1054,10 @@ function linhaPagHtml(p, i, total) {
     <input class="inp num" data-f="valor" style="flex:1" inputmode="decimal" placeholder="Valor" value="${esc(p.valor)}">
     ${total > 1 ? `<button class="btn sec ic" data-rm="${i}" title="Remover forma">${ic('x', 14)}</button>` : ''}</div>
     ${p.forma === 'DINHEIRO' ? `<div class="linha" style="flex-wrap:nowrap"><label class="campo" style="flex:1">Valor entregue pelo cliente<input class="inp num" data-f="recebido" inputmode="decimal" value="${esc(p.recebido)}" placeholder="igual ao valor"></label><div style="flex:1;text-align:right"><span class="peq mut">Troco</span><div class="troco" data-troco>${brl(0)}</div></div></div>` : ''}
-    ${p.forma === 'CREDITO' ? `<div class="grade g3"><label class="campo">Parcelas<select class="inp" data-f="parcelas">${Array.from({ length: pm }, (_, k) => `<option ${Number(p.parcelas) === k + 1 ? 'selected' : ''}>${k + 1}</option>`).join('')}</select></label><label class="campo">NSU<input class="inp mono" data-f="nsu" value="${esc(p.nsu)}"></label><label class="campo">Autorização<input class="inp mono" data-f="autorizacao" value="${esc(p.autorizacao)}"></label><label class="campo">Bandeira<input class="inp" data-f="bandeira" value="${esc(p.bandeira)}" list="bandeiras"></label></div>` : ''}
-    ${p.forma === 'DEBITO' ? `<div class="grade g3"><label class="campo">NSU<input class="inp mono" data-f="nsu" value="${esc(p.nsu)}"></label><label class="campo">Autorização<input class="inp mono" data-f="autorizacao" value="${esc(p.autorizacao)}"></label><label class="campo">Bandeira<input class="inp" data-f="bandeira" value="${esc(p.bandeira)}" list="bandeiras"></label></div>` : ''}
-    ${p.forma === 'PIX' ? `<label class="campo">ID da transação PIX (do comprovante)<input class="inp mono" data-f="txid" value="${esc(p.txid)}" placeholder="E00000000202611291234abcd"></label>` : ''}
-    ${p.forma === 'FINANCIAMENTO' ? `<div class="grade g3"><label class="campo">Nome da financeira<input class="inp" data-f="parceiro" list="dc-financeiras" placeholder="Escolha ou digite" value="${esc(p.parceiro)}"></label><label class="campo">Contrato aprovado<input class="inp mono" data-f="contrato" value="${esc(p.contrato)}"></label><label class="campo">Parcelas<input class="inp num" data-f="parcelas" inputmode="numeric" value="${esc(p.parcelas)}"></label></div>` : ''}
+    ${p.forma === 'CREDITO' ? `<div class="grade g3"><label class="campo">Parcelas<select class="inp" data-f="parcelas">${Array.from({ length: pm }, (_, k) => `<option ${Number(p.parcelas) === k + 1 ? 'selected' : ''}>${k + 1}</option>`).join('')}</select></label><div class="peq mut" style="grid-column:span 2;align-self:end">Passe o cartão na maquininha.</div></div>` : ''}
+    ${p.forma === 'DEBITO' ? '<div class="peq mut">Passe o cartão na maquininha.</div>' : ''}
+    ${p.forma === 'PIX' ? '<div class="peq mut">O cliente paga o PIX na maquininha.</div>' : ''}
+    ${p.forma === 'FINANCIAMENTO' ? `<div class="grade g3"><label class="campo" style="grid-column:span 2">Nome da financeira<input class="inp" data-f="parceiro" list="dc-financeiras" placeholder="Escolha ou digite" value="${esc(p.parceiro)}"></label><label class="campo">Parcelas<input class="inp num" data-f="parcelas" inputmode="numeric" value="${esc(p.parcelas)}"></label></div>` : ''}
     <div class="peq" data-erro style="color:var(--erro)"></div></div>`;
 }
 const pagVazio = (forma = 'DINHEIRO', valor = '') => ({ forma, valor, recebido: '', parcelas: 1, nsu: '', autorizacao: '', bandeira: '', txid: '', parceiro: '', contrato: '' });
@@ -1056,9 +1068,7 @@ function errosPag(p, exigirComprovante) {
   if (p.forma === 'CREDITO' && (n < 1 || n > parcelasMax())) return `Parcelamento no cartão até ${parcelasMax()}x.`;
   if (p.forma === 'FINANCIAMENTO' && (n < 1 || n > 48)) return 'Parcelas do financiamento: 1 a 48.';
   if (!exigirComprovante) return '';
-  if (['DEBITO', 'CREDITO'].includes(p.forma) && !p.nsu.trim() && !p.autorizacao.trim()) return 'Informe o NSU ou a autorização do comprovante do cartão.';
-  if (p.forma === 'PIX' && !p.txid.trim()) return 'Informe o ID da transação PIX.';
-  if (p.forma === 'FINANCIAMENTO' && (!p.parceiro.trim() || !p.contrato.trim())) return 'Informe o nome da financeira e o contrato aprovado.';
+  if (p.forma === 'FINANCIAMENTO' && !p.parceiro.trim()) return 'Informe o nome da financeira.';
   return '';
 }
 /**
@@ -1079,7 +1089,7 @@ function fluxoPagamento({ modo, venda, criar }) {
       <div class="linha entre"><button class="btn sec sm" id="pgAdd">${ic('mais', 14)} Dividir em outra forma</button><span id="pgFalta" class="peq"></span></div>
       ${modo === 'novo' ? '<label class="linha peq"><input type="checkbox" id="pgSo"> Só registrar a venda agora (o cliente paga depois, em "Receber vendas")</label>' : ''}
       <div id="pgEtapas" class="etapas esconde"></div>
-      <p class="peq mut" style="margin:0">Confirme só depois de conferir o dinheiro, o comprovante do cartão ou o PIX na conta. Atalhos: <kbd>1</kbd>–<kbd>5</kbd> forma única · <kbd>Ctrl</kbd>+<kbd>Enter</kbd> confirma.</p>
+      <p class="peq mut" style="margin:0">Confirme depois que a maquininha aprovar (ou depois de conferir o dinheiro). A nota ou o comprovante sai sozinho. Atalhos: <kbd>1</kbd>–<kbd>5</kbd> forma única · <kbd>Ctrl</kbd>+<kbd>Enter</kbd> confirma.</p>
       <datalist id="bandeiras"><option>Visa</option><option>Mastercard</option><option>Elo</option><option>Hipercard</option><option>American Express</option><option>Cabal</option></datalist></div>`,
     rodape: '<button class="btn sec" id="pgVoltar">Voltar</button><button class="btn lg verde" id="pgOk">Confirmar recebimento</button>',
     aoAbrir: (el, c) => {
@@ -1186,15 +1196,16 @@ function telaConcluida({ vendaId, protocolo, quitada, pendente, restante, troco,
       <div><span class="mut">Protocolo</span><div class="mono" style="font-size:24px;font-weight:800">${esc(protocolo)}</div></div>
       ${troco ? `<div><span class="mut">Troco a devolver</span><div class="troco" style="font-size:44px">${brl(troco)}</div></div>` : ''}
       ${quitada ? '<div class="aviso ok">Pagamento confirmado, estoque baixado e garantia registrada.</div>' : pendente ? '<div class="aviso alerta">A venda ficou registrada sem pagamento confirmado.</div>' : `<div class="aviso alerta">Ainda falta receber ${brl(restante)}. A venda continua em "Receber vendas".</div>`}
-      ${nota ? notaHtml(nota) : ''}
+      ${nota ? notaHtml(nota) : quitada && !fiscalLigado() ? '<div class="aviso">Comprovante impresso. A nota fiscal (NFC-e) sai sozinha quando a emissão estiver ligada pelo administrador em Configurações → Fiscal.</div>' : ''}
     </div>`,
-    rodape: `<button class="btn sec" id="cImp">${ic('imprimir', 15)} Imprimir comprovante</button><button class="btn" id="cNova" autofocus>Nova venda <span class="tecla">Enter</span></button>`,
+    rodape: `<button class="btn sec" id="cImp">${ic('imprimir', 15)} Imprimir de novo</button><button class="btn" id="cNova" autofocus>Voltar às vendas <span class="tecla">Enter</span></button>`,
     aoAbrir: (el, c) => {
       acao($('#cImp', el), () => imprimirCupomVenda(vendaId));
-      $('#cNova', el).onclick = () => { c.fechar(); if (S.aba !== 'pdv') irPara('pdv'); };
+      $('#cNova', el).onclick = () => { c.fechar(); irPara('receber'); };
       setTimeout(() => $('#cNova', el).focus(), 50);
     } });
-  if (quitada && S.pref.autoImprimir) imprimirCupomVenda(vendaId).catch((e) => toast(e.message, true));
+  // recebeu e deu baixa: imprime na hora a nota fiscal (DANFE NFC-e) ou, sem emissão ligada, o comprovante de venda
+  if (quitada) setTimeout(() => imprimirCupomVenda(vendaId).catch((e) => toast(e.message, true)), 300);
   return ctl;
 }
 function notaHtml(n) {
@@ -1698,7 +1709,7 @@ function telaConfig(c) {
   const p = S.pref;
   c.innerHTML = `<div class="col" style="max-width:640px"><h1>Preferências deste computador</h1><div class="card col">
     <label class="campo">Impressora de cupom<select class="inp" id="pP"><option value="p80">Térmica 80 mm</option><option value="p58">Térmica 58 mm</option><option value="a4">Folha A4</option></select></label>
-    <label class="linha"><input type="checkbox" id="pA" ${p.autoImprimir ? 'checked' : ''}> Imprimir o comprovante automaticamente ao concluir a venda</label>
+    <div class="peq mut">A nota fiscal (ou o comprovante) é impressa sozinha assim que o recebimento é confirmado.</div><input type="checkbox" id="pA" hidden ${p.autoImprimir ? 'checked' : ''}>
     <label class="linha"><input type="checkbox" id="pB" ${p.bip ? 'checked' : ''}> Som ao ler produto (e alerta de erro)</label>
     <label class="linha"><input type="checkbox" id="pC" ${p.cego ? 'checked' : ''}> Fechamento com conferência cega</label>
     <label class="campo">Bloquear o caixa após inatividade<select class="inp" id="pI">${[[0, 'Nunca'], [3, '3 minutos'], [5, '5 minutos'], [10, '10 minutos'], [15, '15 minutos'], [30, '30 minutos']].map(([v, t]) => `<option value="${v}" ${Number(p.bloqueioMin) === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
@@ -1735,12 +1746,51 @@ function bloquear() {
 }
 
 /* ============================================================================================
+   ATENDIMENTO: bolinha de chat do Suporte DATACON (o assistente responde primeiro; atendente em último caso)
+   ============================================================================================ */
+const CH = { aberto: false, id: null, lista: [], doc: null, offL: null, offD: null, ocup: false };
+const CH_ST = { BOT: 'Com o assistente', HUMANO: 'Com o atendente', CONCLUIDO: 'Concluído' };
+function montarChat() {
+  if (!pode('suporte.cadastrar') || $('.chb')) return;
+  const b = document.createElement('button'); b.className = 'chb'; b.title = 'Atendimento'; b.setAttribute('aria-label', 'Abrir o atendimento');
+  b.innerHTML = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h11a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H9l-4 3v-3H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><path d="M17 9h3a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-1v3l-4-3h-4a2 2 0 0 1-2-2v-1"/></svg><i></i>';
+  b.onclick = () => { CH.aberto = !CH.aberto; if (CH.aberto && !CH.id) { const a = CH.lista.find((c) => c.status !== 'CONCLUIDO'); if (a) abrirCh(a.id); } pintaChat(); $('.chb')?.classList.remove('novo'); };
+  document.body.append(b);
+  CH.offL?.(); CH.offL = onSnapshot(query(collection(db, 'suporteChamados'), where('tid', '==', S.tid), where('uid', '==', auth.currentUser.uid), orderBy('atualizadoEm', 'desc'), limit(20)),
+    (q) => { CH.lista = q.docs.map((d) => ({ id: d.id, ...d.data() })); $('.chb')?.classList.toggle('novo', CH.lista.some((c) => c.naoLidoUsuario) && !CH.aberto); if (CH.aberto && CH.id === 'lista') pintaChat(); }, () => null);
+}
+function abrirCh(id) { CH.id = id; CH.offD?.(); CH.offD = onSnapshot(doc(db, 'suporteChamados', id), (d) => { CH.doc = d.exists() ? { id: d.id, ...d.data() } : null; pintaChat(); }); api('atualizarChamado', { id }).catch(() => null); }
+async function chAcao(fn) { if (CH.ocup) return; CH.ocup = true; pintaChat(); try { await fn(); } catch (e) { toast(e.message, true); } finally { CH.ocup = false; pintaChat(); } }
+function chIniciar() { chAcao(async () => { const r = await api('abrirChamado', { inicio: true }); abrirCh(r.id); }); }
+function pintaChat() {
+  let p = $('.chp'); if (!CH.aberto) { p?.remove(); return; }
+  if (!p) { p = document.createElement('div'); p.className = 'chp'; document.body.append(p); }
+  const lista = CH.id === 'lista', c = CH.id && !lista ? CH.doc : null, msgs = c?.msgs || [], ult = msgs[msgs.length - 1];
+  const corpo = lista ? `<div class="lst">${CH.lista.length ? CH.lista.map((x) => `<button data-ch="${x.id}"><b>Protocolo ${esc(x.protocolo)}</b><br><span class="peq mut">${fmtData(x.criadoEm)} · ${esc(x.assunto)} · ${CH_ST[x.status]}</span></button>`).join('') : '<p class="mut" style="text-align:center">Nenhum atendimento ainda.</p>'}<button class="ini" data-ini>Iniciar novo chat</button></div>`
+    : !c ? `<div class="m bot"><div class="bb">Olá, ${esc((S.membro?.nome || '').split(' ')[0])}! Sou o assistente do DATACON. Ajudo com o caixa, recebimentos, estornos, acesso e o sistema. Se precisar, chamo um atendente.</div></div><button class="ini" data-ini>Iniciar chat</button>`
+    : msgs.map((m) => { const lado = m.de === 'user' ? 'user' : m.de === 'bot' ? 'bot' : 'atendente'; return `<div class="m ${lado}"><div class="bb">${lado === 'atendente' ? `<b style="display:block;font-size:12px;color:#9A5F0C">Atendente${m.por ? ' · ' + esc(m.por) : ''}</b>` : ''}${esc(m.t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')}</div></div>${m === ult && m.botoes && c.status === 'BOT' && !CH.ocup ? `<div class="ops">${m.botoes.map((x) => `<button data-op="${esc(x.id)}">${esc(x.t)}</button>`).join('')}</div>` : ''}`; }).join('')
+      + (CH.ocup ? '<div class="dia">…</div>' : '') + (c.status === 'CONCLUIDO' ? `<div class="dia">Atendimento concluído.</div>${c.avaliacao ? `<div class="dia">Sua avaliação: ${'★'.repeat(c.avaliacao.nota)}</div>` : `<div class="dia">Como você avalia este atendimento?</div><div class="ops" style="justify-content:center">${[1, 2, 3, 4, 5].map((n) => `<button data-nota="${n}">${'★'.repeat(n)}</button>`).join('')}</div>`}<button class="ini" data-ini>Iniciar novo chat</button>` : '');
+  p.innerHTML = `<div class="h"><b>Atendimento DATACON<small>${lista ? 'Meus atendimentos' : c ? `Protocolo ${esc(c.protocolo)} · ${CH_ST[c.status]}` : 'Tire suas dúvidas a qualquer hora'}</small></b><button data-lista title="Meus atendimentos">☰</button><button data-fechar title="Fechar">×</button></div>
+    <div class="c">${corpo}</div><div class="in ${!c || c.status === 'CONCLUIDO' || CH.ocup ? 'off' : ''}"><textarea rows="1" placeholder="Escreva uma mensagem..."></textarea><button title="Enviar">➤</button></div><div class="peq mut" style="text-align:center;padding:4px 0 8px">Não escreva CPF nem telefone de clientes no chat.</div>`;
+  const cc = $('.c', p); cc.scrollTop = cc.scrollHeight;
+  $('[data-fechar]', p).onclick = () => { CH.aberto = false; pintaChat(); };
+  $('[data-lista]', p).onclick = () => { CH.id = 'lista'; pintaChat(); };
+  $$('[data-ini]', p).forEach((b) => (b.onclick = chIniciar));
+  $$('[data-ch]', p).forEach((b) => (b.onclick = () => abrirCh(b.dataset.ch)));
+  $$('[data-op]', p).forEach((b) => (b.onclick = () => chAcao(() => (b.dataset.op === 'resolvido' ? api('concluirChamado', { id: CH.id }) : api('opcaoChamado', { id: CH.id, opcao: b.dataset.op })))));
+  $$('[data-nota]', p).forEach((b) => (b.onclick = () => chAcao(() => api('avaliarChamado', { id: CH.id, nota: Number(b.dataset.nota) }))));
+  const ta = $('textarea', p), env = () => { const t = ta.value.trim(); if (!t) return; chAcao(() => api('mensagemChamado', { id: CH.id, texto: t })); };
+  $('.in button', p).onclick = env; ta.onkeydown = (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); env(); } };
+}
+
+
+/* ============================================================================================
    TECLADO
    ============================================================================================ */
 addEventListener('keydown', (e) => {
   if ($('.bloqueio') || !S.pronto || !$('#conteudo')) return;
   if (e.key === 'Escape' && pilha.length) { const t = pilha[pilha.length - 1]; if (!t.travado) { e.preventDefault(); t.fechar(); } return; }
-  const fk = { F1: () => irPara('atalhos'), F2: () => { irPara('pdv'); }, F3: () => irPara('consulta'), F4: () => { if (S.aba !== 'pdv') irPara('pdv'); if (S.cx) escolherCliente(); }, F6: () => { if (S.aba !== 'pdv') irPara('pdv'); $('#pdvDesc')?.focus(); $('#pdvDesc')?.select(); }, F7: () => { if (S.aba === 'pdv' && S.cx) suspender(); }, F8: () => { if (S.aba !== 'pdv') irPara('pdv'); finalizar(); }, F9: () => irPara('receber'), F10: () => irPara('movimentos') };
+  const fk = { F3: () => irPara('consulta'), F9: () => irPara('receber'), F10: () => irPara('movimentos') };
   if (fk[e.key]) { e.preventDefault(); if (pilha.length && e.key !== 'F1') return; fk[e.key](); return; }
   if (pilha.length || S.aba !== 'pdv' || !S.cx) return;
   const noCampo = e.target.closest('input,select,textarea'), naBusca = e.target.id === 'pdvBusca';
