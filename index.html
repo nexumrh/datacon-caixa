@@ -592,8 +592,8 @@ function telaEntrada(msg = '') {
 }
 async function aposLogin() {
   const t = await auth.currentUser.getIdTokenResult();
-  if (t.claims.exige2fa && Number(t.claims.mfa) !== Number(t.claims.auth_time)) { E.etapa = 'codigo'; telaEntrada(); return; }
   if (t.claims.plat) { await signOut(auth); E.etapa = 'senha'; telaEntrada('Contas da plataforma DATACON não operam caixa de empresas.'); return; }
+  if (t.claims.exige2fa && Number(t.claims.mfa) !== Number(t.claims.auth_time)) { E.etapa = 'codigo'; telaEntrada(); return; }
   const r = await api('minhasLojas');
   if (!r.lojas.length) { await signOut(auth); E.etapa = 'senha'; telaEntrada('Você não tem loja ativa liberada. Fale com o administrador da empresa.'); return; }
   const lem = lerLS(CHAVE_LOJA, null), achada = lem && r.lojas.find((l) => l.tenantId === lem.tenantId && l.lojaId === lem.lojaId);
@@ -1813,8 +1813,8 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') addEventList
   if (!u) return entrada();
   try {
     const t = await u.getIdTokenResult(), lem = lerLS(CHAVE_LOJA, null);
+    if (t.claims.plat) { await signOut(auth); E.etapa = 'senha'; return telaEntrada(); }
     if (t.claims.exige2fa && Number(t.claims.mfa) !== Number(t.claims.auth_time)) { E.etapa = 'codigo'; return telaEntrada(); }
-    if (t.claims.plat) { await signOut(auth); return telaEntrada('Contas da plataforma DATACON não operam caixa de empresas.'); }
     if (lem && t.claims.tid === lem.tenantId) return iniciar(lem);
     await aposLogin();
   } catch (e) { entrada(e.message); }
