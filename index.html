@@ -234,7 +234,7 @@ const SERVIDOR = (SERVIDOR_INJ.startsWith('__') ? 'https://datacon.nexumrh1.work
 const AMBIENTE = 'HOMOLOGAÇÃO';
 const URL_SISTEMA = 'https://nexumrh.github.io/datacon';
 const DOMINIO_CPF = 'cpf.datacon.app';
-const VERSAO = '3.6.0';
+const VERSAO = '3.7.0';
 
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
 import { getAuth, signInWithEmailAndPassword, signInWithCustomToken, signOut, sendPasswordResetEmail, reauthenticateWithCredential, EmailAuthProvider } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
@@ -484,8 +484,8 @@ function empresaDoAparelho() {
   const e = lerLS(CHAVE_EMP, null), l = lerLS(CHAVE_LOJA, null);
   return e?.tenantId ? e : l?.tenantId ? { tenantId: l.tenantId, empresa: l.empresa } : null;
 }
-/** Entrada padrão: a do caixa (loja, CPF e senha do caixa) quando o computador já conhece a empresa. */
-function entrada(msg = '') { if (!E.completo && empresaDoAparelho()) return telaCaixaEntrada(msg); return telaEntrada(msg); }
+/** Entrada padrão: a do caixa (loja, CPF e senha do caixa). No primeiro acesso do computador pede também o código da empresa. */
+function entrada(msg = '') { if (!E.completo) return telaCaixaEntrada(msg); return telaEntrada(msg); }
 const SVG_CX = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">';
 function telaCaixaEntrada(msg = '') {
   const emp = empresaDoAparelho(), lem = lerLS(CHAVE_LOJA, null);
@@ -494,12 +494,13 @@ function telaCaixaEntrada(msg = '') {
     <form class="en-painel" id="fCx" novalidate autocomplete="off">
       <img src="${LOGO_DC}" alt="DATACON" class="en-logo">
       <div class="en-sub">CAIXA</div>
+      ${emp ? '' : `<label class="en-campo">${SVG_CX}<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10M7 13h6"/></svg><input id="cxCod" inputmode="numeric" maxlength="6" placeholder="Código da empresa (ex.: 1001)" aria-label="Código da empresa"></label>`}
       <label class="en-campo">${SVG_CX}<path d="M3 9l1.5-5h15L21 9M3 9h18v11H3zM9 20v-6h6v6"/></svg><select id="cxLoja" aria-label="Loja"><option value="">Carregando as lojas…</option></select></label>
       <label class="en-campo">${SVG_CX}<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><input id="cxCpf" inputmode="numeric" placeholder="CPF de quem está abrindo" aria-label="CPF"></label>
       <label class="en-campo">${SVG_CX}<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><input id="cxSenha" type="password" placeholder="Senha do caixa" aria-label="Senha do caixa" autocomplete="off"><button type="button" class="en-olho" id="cxVer" aria-label="Mostrar senha">${SVG_CX}<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></label>
       <div class="en-msg" id="eMsg" role="alert"></div>
       <button class="en-entrar" type="submit" id="cxBtn">ENTRAR ${SVG_CX}<path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
-      <div class="en-links"><button type="button" id="cxCompleto">Entrar com login completo</button></div>
+      <div class="en-links"><button type="button" id="cxCompleto">Entrar com login completo</button>${emp ? '<button type="button" id="cxTrocaEmp">Trocar a empresa</button>' : ''}</div>
       <div class="en-seguro"><span></span>${SVG_CX}<path d="M12 3 4 6v6c0 5 3.5 8.5 8 9 4.5-.5 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg> Acesso seguro<span></span></div>
       <div class="en-ver" id="cxEmp">v${VERSAO}${AMBIENTE ? ' · ' + esc(AMBIENTE) : ''}</div>
     </form></div>
@@ -510,19 +511,30 @@ function telaCaixaEntrada(msg = '') {
   cpf.oninput = () => (cpf.value = mascaraCpf(cpf.value));
   $('#cxVer').onclick = () => { const x = $('#cxSenha'); x.type = x.type === 'password' ? 'text' : 'password'; };
   $('#cxCompleto').onclick = () => { E.completo = true; E.etapa = 'senha'; telaEntrada(); };
-  api('lojasDoCaixa', { tenantId: emp.tenantId }).then((r) => {
+  if ($('#cxTrocaEmp')) $('#cxTrocaEmp').onclick = () => { localStorage.removeItem(CHAVE_EMP); localStorage.removeItem(CHAVE_LOJA); telaCaixaEntrada(); };
+  let tid = emp?.tenantId || '';
+  const carregarLojas = (q) => api('lojasDoCaixa', q).then((r) => {
+    tid = r.tenantId || q.tenantId; msgE('');
     sel.innerHTML = `<option value="">Loja</option>` + r.lojas.map((l) => `<option value="${esc(l.lojaId)}" ${l.lojaId === lem?.lojaId ? 'selected' : ''}>${esc((l.codigo ? l.codigo + ' · ' : '') + l.nome)}</option>`).join('');
     if (r.empresa) $('#cxEmp').textContent = `${r.empresa} · v${VERSAO}`;
     (sel.value ? cpf : sel).focus();
-  }).catch((e) => { sel.innerHTML = '<option value="">Lojas indisponíveis</option>'; msgE(e.message + ' Use "Entrar com login completo".'); });
+  }).catch((e) => { tid = emp?.tenantId || ''; sel.innerHTML = '<option value="">Lojas indisponíveis</option>'; msgE(e.message); });
+  if (emp) carregarLojas({ tenantId: emp.tenantId });
+  else {
+    const cod = $('#cxCod'); sel.innerHTML = '<option value="">Digite o código da empresa</option>';
+    let ult = '';
+    cod.oninput = () => { cod.value = cod.value.replace(/\D/g, ''); if (cod.value.length >= 4 && cod.value !== ult) { ult = cod.value; sel.innerHTML = '<option value="">Carregando as lojas…</option>'; carregarLojas({ codigoEmpresa: cod.value }); } };
+    setTimeout(() => cod.focus(), 30);
+  }
   $('#fCx').onsubmit = async (e) => {
     e.preventDefault(); const b = $('#cxBtn'), txt = b.innerHTML; msgE('');
+    if (!tid) return msgE('Digite o código da empresa (peça ao administrador).');
     if (!sel.value) return msgE('Escolha a loja.');
     if (!cpfValido(cpf.value)) return msgE('CPF inválido.');
     if (!$('#cxSenha').value) return msgE('Digite a senha do caixa.');
     b.disabled = true; b.innerHTML = 'ENTRANDO…';
     try {
-      const r = await api('entrarCaixa', { tenantId: emp.tenantId, lojaId: sel.value, cpf: soDig(cpf.value), senha: $('#cxSenha').value });
+      const r = await api('entrarCaixa', { tenantId: tid, lojaId: sel.value, cpf: soDig(cpf.value), senha: $('#cxSenha').value });
       await signInWithCustomToken(auth, r.token);
       gravarLS(CHAVE_LOJA, r.loja); gravarLS(CHAVE_EMP, { tenantId: r.loja.tenantId, empresa: r.loja.empresa });
       await iniciar(r.loja);
@@ -551,7 +563,7 @@ function telaEntrada(msg = '') {
       <button class="en-entrar" type="submit" id="eBtn">${E.etapa === 'loja' ? 'ENTRAR NO CAIXA' : E.etapa === 'codigo' ? 'CONFIRMAR' : 'ENTRAR'} <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
       <div class="en-links">${E.etapa === 'senha' ? `<button type="button" id="eEsq">Esqueci a senha</button>${lem ? '<button type="button" id="eTroca">Trocar a loja deste caixa</button>' : ''}` : '<button type="button" id="eVoltar">Entrar com outra conta</button>'}</div>
       <div class="en-seguro"><span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 5 3.5 8.5 8 9 4.5-.5 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg> Acesso seguro<span></span></div>
-      ${empresaDoAparelho() ? '<div class="en-links"><button type="button" id="eCaixa">Voltar para a entrada do caixa</button></div>' : '<div class="en-msg">Primeiro acesso deste computador: entre uma vez com o login completo (administrador ou gerente) para ligar o caixa à empresa.</div>'}
+      <div class="en-links"><button type="button" id="eCaixa">Voltar para a entrada do caixa</button></div>
       <div class="en-ver">v${VERSAO}${AMBIENTE ? ' · ' + esc(AMBIENTE) : ''}</div>
     </form></div>
     <div class="en-faixa"><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 5 3.5 8.5 8 9 4.5-.5 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg> Segurança em cada acesso</div><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m11 17 2 2a1 1 0 1 0 3-3"/><path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4"/><path d="m21 3 1 11h-2M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3M3 4h8"/></svg> Parceria que gera resultados</div><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M8 17v-3M13 17V9M18 17V5"/></svg> Tecnologia a serviço do seu negócio</div></div>
@@ -1813,8 +1825,8 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') addEventList
   if (!u) return entrada();
   try {
     const t = await u.getIdTokenResult(), lem = lerLS(CHAVE_LOJA, null);
-    if (t.claims.plat) { await signOut(auth); E.etapa = 'senha'; return telaEntrada(); }
-    if (t.claims.exige2fa && Number(t.claims.mfa) !== Number(t.claims.auth_time)) { E.etapa = 'codigo'; return telaEntrada(); }
+    // sessão antiga (conta da plataforma, ou login completo sem o código): sai e volta para a entrada do caixa
+    if (t.claims.plat || (t.claims.exige2fa && Number(t.claims.mfa) !== Number(t.claims.auth_time))) { await signOut(auth); E.etapa = 'senha'; return entrada(); }
     if (lem && t.claims.tid === lem.tenantId) return iniciar(lem);
     await aposLogin();
   } catch (e) { entrada(e.message); }
