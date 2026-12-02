@@ -235,7 +235,7 @@ const SERVIDOR = (SERVIDOR_INJ.startsWith('__') ? 'https://datacon.nexumrh1.work
 const AMBIENTE = 'HOMOLOGAÇÃO';
 const URL_SISTEMA = 'https://nexumrh.github.io/datacon';
 const DOMINIO_CPF = 'cpf.datacon.app';
-const VERSAO = '3.9.1';
+const VERSAO = '4.0.0';
 
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
 import { getAuth, signInWithEmailAndPassword, signInWithCustomToken, signOut, sendPasswordResetEmail, reauthenticateWithCredential, EmailAuthProvider } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
@@ -658,6 +658,7 @@ async function iniciar(l) {
   });
   if (!verificarAcesso()) return;
   try { const r = await api('minhasLojas'); S.lojas = r.lojas.filter((x) => x.tenantId === S.tid); } catch { S.lojas = [{ lojaId: S.loja.id, nome: S.loja.nome, codigo: S.loja.codigo }]; }
+  S.integ = { provedor: 'NENHUM' }; api('integracaoDoCaixa', { lojaId: S.loja.id }).then((r) => { S.integ = r || { provedor: 'NENHUM' }; }).catch(() => null);
   await carregarCaixa();
   const guard = lerLS(chaveCarrinho(), null);
   if (guard?.carrinho?.length) { S.carrinho = guard.carrinho; S.cliente = guard.cliente; S.descGeral = guard.descGeral || ''; S.suspensaId = guard.suspensaId || null; }
@@ -1074,6 +1075,36 @@ function cadastrarCliente(cpf) {
    Cada forma é confirmada no servidor uma a uma, com chave de idempotência: se a internet cair no meio,
    tentar de novo não duplica nada, e o que faltar continua em "Receber vendas".
    ============================================================================================ */
+const integrada = (forma) => ['CREDITO', 'DEBITO', 'PIX'].includes(forma) && S.integ && S.integ.provedor !== 'NENHUM';
+const esperar = (ms) => new Promise((r) => setTimeout(r, ms));
+/** Cobra na maquininha integrada (Mercado Pago Point) ou no pinpad (TEF) e devolve o que vai no confirmarPagamento. */
+async function cobrarIntegrado(p, valor, st, passos, pinta) {
+  if (S.integ.provedor === 'TEF') {
+    passos.push([`Pinpad: aguardando o cliente (${FORMAS[p.forma]} ${brl(valor)})…`, 'rod']); pinta();
+    let r;
+    try { r = await (await fetch(`${S.integ.agenteUrl}/tef/venda`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ valor, forma: p.forma, parcelas: Math.floor(Number(p.parcelas) || 1), referencia: st.protocolo, codigoLoja: S.integ.codigoLoja, operador: S.membro?.nome || '' }), signal: AbortSignal.timeout(240000) })).json(); }
+    catch { throw new Error('Agente TEF não encontrado neste computador. Marque "receber na maquininha comum" nesta forma ou chame o suporte.'); }
+    if (!r?.aprovado) throw new Error(r?.mensagem || 'Pagamento não aprovado no pinpad.');
+    passos[passos.length - 1] = [`Pinpad aprovou ${FORMAS[p.forma]} ${brl(valor)}${r.bandeira ? ' · ' + r.bandeira : ''}`, 'ok']; pinta();
+    return { tef: true, nsu: r.nsu, autorizacao: r.autorizacao, bandeira: r.bandeira };
+  }
+  // Mercado Pago Point
+  if (!p._pos) { p._idemPos ??= novaChave(); const r = await api('cobrarNaMaquininha', { vendaId: st.vendaId, forma: p.forma, valor, parcelas: Math.floor(Number(p.parcelas) || 1), idem: p._idemPos }); p._pos = r.id; }
+  passos.push([`Enviado para a maquininha: ${FORMAS[p.forma]} ${brl(valor)}${p.forma === 'CREDITO' && Number(p.parcelas) > 1 ? ` em ${p.parcelas}x` : ''}…`, 'rod']); st.posAguardando = p._pos; pinta();
+  const ate = Date.now() + 16 * 60e3;
+  try {
+    while (Date.now() < ate) {
+      await esperar(2000);
+      if (st.posCancelar) { await api('cancelarCobrancaPos', { id: p._pos }).catch(() => null); st.posCancelar = false; p._pos = null; p._idemPos = null; throw new Error('Cobrança cancelada na maquininha.'); }
+      const r = await api('consultarCobrancaPos', { id: p._pos }).catch(() => null); if (!r) continue;
+      if (r.status === 'APROVADA') { passos[passos.length - 1] = [`Maquininha aprovou ${FORMAS[p.forma]} ${brl(valor)}${r.bandeira ? ' · ' + r.bandeira : ''}${r.parcelas > 1 ? ` · ${r.parcelas}x` : ''}`, 'ok']; pinta(); return { posId: p._pos, bandeira: r.bandeira }; }
+      if (r.status === 'RECUSADA' || r.status === 'CANCELADA') { p._pos = null; p._idemPos = null; throw new Error(r.mensagem || 'Pagamento não aprovado na maquininha.'); }
+      passos[passos.length - 1] = [r.mensagem || 'Aguardando a maquininha…', 'rod']; pinta();
+    }
+    await api('cancelarCobrancaPos', { id: p._pos }).catch(() => null); p._pos = null; p._idemPos = null;
+    throw new Error('A cobrança expirou na maquininha.');
+  } finally { st.posAguardando = null; pinta(); }
+}
 function linhaPagHtml(p, i, total) {
   const pm = parcelasMax();
   return `<div class="pagrow" data-p="${i}"><div class="linha" style="flex-wrap:nowrap">
@@ -1081,9 +1112,10 @@ function linhaPagHtml(p, i, total) {
     <input class="inp num" data-f="valor" style="flex:1" inputmode="decimal" placeholder="Valor" value="${esc(p.valor)}">
     ${total > 1 ? `<button class="btn sec ic" data-rm="${i}" title="Remover forma">${ic('x', 14)}</button>` : ''}</div>
     ${p.forma === 'DINHEIRO' ? `<div class="linha" style="flex-wrap:nowrap"><label class="campo" style="flex:1">Valor entregue pelo cliente<input class="inp num" data-f="recebido" inputmode="decimal" value="${esc(p.recebido)}" placeholder="igual ao valor"></label><div style="flex:1;text-align:right"><span class="peq mut">Troco</span><div class="troco" data-troco>${brl(0)}</div></div></div>` : ''}
-    ${p.forma === 'CREDITO' ? `<div class="grade g3"><label class="campo">Parcelas<select class="inp" data-f="parcelas">${Array.from({ length: pm }, (_, k) => `<option ${Number(p.parcelas) === k + 1 ? 'selected' : ''}>${k + 1}</option>`).join('')}</select></label><div class="peq mut" style="grid-column:span 2;align-self:end">Passe o cartão na maquininha.</div></div>` : ''}
-    ${p.forma === 'DEBITO' ? '<div class="peq mut">Passe o cartão na maquininha.</div>' : ''}
-    ${p.forma === 'PIX' ? '<div class="peq mut">O cliente paga o PIX na maquininha.</div>' : ''}
+    ${p.forma === 'CREDITO' ? `<div class="grade g3"><label class="campo">Parcelas<select class="inp" data-f="parcelas">${Array.from({ length: pm }, (_, k) => `<option ${Number(p.parcelas) === k + 1 ? 'selected' : ''}>${k + 1}</option>`).join('')}</select></label>${integrada(p.forma) ? '' : '<div class="peq mut" style="grid-column:span 2;align-self:end">Passe o cartão na maquininha.</div>'}</div>` : ''}
+    ${integrada(p.forma) ? `<label class="linha peq" style="gap:6px;color:var(--ok)"><input type="checkbox" data-f="manual" ${p.manual ? 'checked' : ''} style="accent-color:#64748B"> ${S.integ.provedor === 'TEF' ? 'O valor vai para o pinpad ao confirmar.' : 'O valor vai sozinho para a maquininha da loja ao confirmar.'} <span class="mut">(marque para receber na maquininha comum)</span></label>` : ''}
+    ${p.forma === 'DEBITO' && !integrada(p.forma) ? '<div class="peq mut">Passe o cartão na maquininha.</div>' : ''}
+    ${p.forma === 'PIX' && !integrada(p.forma) ? '<div class="peq mut">O cliente paga o PIX na maquininha.</div>' : ''}
     ${p.forma === 'FINANCIAMENTO' ? `<div class="grade g3"><label class="campo" style="grid-column:span 2">Nome da financeira<input class="inp" data-f="parceiro" list="dc-financeiras" placeholder="Escolha ou digite" value="${esc(p.parceiro)}"></label><label class="campo">Parcelas<input class="inp num" data-f="parcelas" inputmode="numeric" value="${esc(p.parcelas)}"></label></div>` : ''}
     <div class="peq" data-erro style="color:var(--erro)"></div></div>`;
 }
@@ -1116,7 +1148,7 @@ function fluxoPagamento({ modo, venda, criar }) {
       <div class="linha entre"><button class="btn sec sm" id="pgAdd">${ic('mais', 14)} Dividir em outra forma</button><span id="pgFalta" class="peq"></span></div>
       ${modo === 'novo' ? '<label class="linha peq"><input type="checkbox" id="pgSo"> Só registrar a venda agora (o cliente paga depois, em "Receber vendas")</label>' : ''}
       <div id="pgEtapas" class="etapas esconde"></div>
-      <p class="peq mut" style="margin:0">Confirme depois que a maquininha aprovar (ou depois de conferir o dinheiro). A nota ou o comprovante sai sozinho. Atalhos: <kbd>1</kbd>–<kbd>5</kbd> forma única · <kbd>Ctrl</kbd>+<kbd>Enter</kbd> confirma.</p>
+      <p class="peq mut" style="margin:0">${S.integ?.provedor && S.integ.provedor !== 'NENHUM' ? 'Cartão e PIX vão direto para a maquininha integrada ao confirmar.' : 'Confirme depois que a maquininha aprovar (ou depois de conferir o dinheiro).'} A nota ou o comprovante sai sozinho. Atalhos: <kbd>1</kbd>–<kbd>5</kbd> forma única · <kbd>Ctrl</kbd>+<kbd>Enter</kbd> confirma.</p>
       <datalist id="bandeiras"><option>Visa</option><option>Mastercard</option><option>Elo</option><option>Hipercard</option><option>American Express</option><option>Cabal</option></datalist></div>`,
     rodape: '<button class="btn sec" id="pgVoltar">Voltar</button><button class="btn lg verde" id="pgOk">Confirmar recebimento</button>',
     aoAbrir: (el, c) => {
@@ -1126,7 +1158,7 @@ function fluxoPagamento({ modo, venda, criar }) {
           const i = Number(row.dataset.p);
           $$('[data-f]', row).forEach((inp) => {
             const ev = inp.tagName === 'SELECT' ? 'change' : 'input';
-            inp.addEventListener(ev, () => { pags[i][inp.dataset.f] = inp.value; if (inp.dataset.f === 'forma') { pags[i] = { ...pagVazio(inp.value, pags[i].valor) }; pinta(); } else conferir(); });
+            inp.addEventListener(ev, () => { pags[i][inp.dataset.f] = inp.type === 'checkbox' ? inp.checked : inp.value; if (inp.dataset.f === 'forma') { pags[i] = { ...pagVazio(inp.value, pags[i].valor) }; pinta(); } else conferir(); });
           });
           const rm = $('[data-rm]', row); if (rm) rm.onclick = () => { pags.splice(i, 1); pinta(); };
         });
@@ -1158,7 +1190,7 @@ function fluxoPagamento({ modo, venda, criar }) {
       setTimeout(() => ($('[data-f=recebido]', el) || $('[data-f=valor]', el))?.focus(), 40);
     } });
 
-  const etapa = (el, lista) => { const e = $('#pgEtapas', el); e.classList.remove('esconde'); e.innerHTML = lista.map(([t, s]) => `<div class="${s}"><i>${s === 'ok' ? '✓' : s === 'err' ? '!' : ''}</i><span>${t}</span></div>`).join(''); };
+  const etapa = (el, lista) => { const e = $('#pgEtapas', el); e.classList.remove('esconde'); e.innerHTML = lista.map(([t, s]) => `<div class="${s}"><i>${s === 'ok' ? '✓' : s === 'err' ? '!' : ''}</i><span>${t}</span></div>`).join('') + (st.posAguardando ? '<button class="btn perigo sm" id="pgCancPos" style="margin-top:8px">Cancelar a cobrança na maquininha</button>' : ''); const cb = $('#pgCancPos', e); if (cb) cb.onclick = () => { st.posCancelar = true; cb.disabled = true; cb.textContent = 'Cancelando…'; }; };
   async function executar(el, c) {
     if (st.rodando) return;
     if (!navigator.onLine) { toast('Sem internet: o pagamento só pode ser confirmado com conexão.', true); return; }
@@ -1186,8 +1218,9 @@ function fluxoPagamento({ modo, venda, criar }) {
         if (st.feitos[i]) continue;
         const p = pags[i], valor = r2(num(p.valor)), enviado = p.forma === 'DINHEIRO' && p.recebido !== '' ? r2(num(p.recebido)) : valor;
         p._idem ??= novaChave();
+        const extra = integrada(p.forma) && !p.manual ? (p._ok ??= await cobrarIntegrado(p, valor, st, passos, pinta)) : {};
         passos.push([`Confirmando ${FORMAS[p.forma]} ${brl(valor)}…`, 'rod']); pinta();
-        ultimo = await api('confirmarPagamento', { vendaId: st.vendaId, caixaId: S.cx.id, forma: p.forma, valor: enviado, parcelas: Math.floor(Number(p.parcelas) || 1), nsu: p.nsu, autorizacao: p.autorizacao, bandeira: p.bandeira, txid: p.txid, parceiro: p.parceiro, contrato: p.contrato, _idem: p._idem });
+        ultimo = await api('confirmarPagamento', { vendaId: st.vendaId, caixaId: S.cx.id, forma: p.forma, valor: enviado, parcelas: Math.floor(Number(p.parcelas) || 1), nsu: p.nsu, autorizacao: p.autorizacao, bandeira: p.bandeira, txid: p.txid, parceiro: p.parceiro, contrato: p.contrato, _idem: p._idem, ...extra });
         st.feitos[i] = ultimo; passos[passos.length - 1] = [`${FORMAS[p.forma]} ${brl(valor)} confirmado${ultimo.troco ? ` · troco ${brl(ultimo.troco)}` : ''}`, 'ok']; pinta();
       }
       const troco = r2(st.feitos.reduce((s, x) => s + (x?.troco || 0), 0));
