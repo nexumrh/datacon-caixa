@@ -234,7 +234,7 @@ const SERVIDOR = (SERVIDOR_INJ.startsWith('__') ? 'https://datacon.nexumrh1.work
 const AMBIENTE = 'HOMOLOGAÇÃO';
 const URL_SISTEMA = 'https://nexumrh.github.io/datacon';
 const DOMINIO_CPF = 'cpf.datacon.app';
-const VERSAO = '3.7.0';
+const VERSAO = '3.7.1';
 
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
 import { getAuth, signInWithEmailAndPassword, signInWithCustomToken, signOut, sendPasswordResetEmail, reauthenticateWithCredential, EmailAuthProvider } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
@@ -1772,6 +1772,13 @@ function montarChat() {
     (q) => { CH.lista = q.docs.map((d) => ({ id: d.id, ...d.data() })); $('.chb')?.classList.toggle('novo', CH.lista.some((c) => c.naoLidoUsuario) && !CH.aberto); if (CH.aberto && CH.id === 'lista') pintaChat(); }, () => null);
 }
 function abrirCh(id) { CH.id = id; CH.offD?.(); CH.offD = onSnapshot(doc(db, 'suporteChamados', id), (d) => { CH.doc = d.exists() ? { id: d.id, ...d.data() } : null; pintaChat(); }); api('atualizarChamado', { id }).catch(() => null); }
+// respostas do CRM: com o chat aberto busca a cada 20 s; fechado, a cada 1 min enquanto houver chamado com atendente
+let chTick = 0;
+setInterval(() => {
+  if (!auth.currentUser) return; chTick++;
+  const ids = CH.aberto && CH.id && CH.doc?.status === 'HUMANO' ? [CH.id] : chTick % 3 === 0 ? CH.lista.filter((c) => c.status === 'HUMANO').map((c) => c.id).slice(0, 3) : [];
+  ids.forEach((id) => api('atualizarChamado', { id }).catch(() => null));
+}, 20000);
 async function chAcao(fn) { if (CH.ocup) return; CH.ocup = true; pintaChat(); try { await fn(); } catch (e) { toast(e.message, true); } finally { CH.ocup = false; pintaChat(); } }
 function chIniciar() { chAcao(async () => { const r = await api('abrirChamado', { inicio: true }); abrirCh(r.id); }); }
 function pintaChat() {
