@@ -235,7 +235,7 @@ const SERVIDOR = (SERVIDOR_INJ.startsWith('__') ? 'https://datacon.nexumrh1.work
 const AMBIENTE = 'HOMOLOGAÇÃO';
 const URL_SISTEMA = 'https://nexumrh.github.io/datacon';
 const DOMINIO_CPF = 'cpf.datacon.app';
-const VERSAO = '3.8.0';
+const VERSAO = '3.9.0';
 
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
 import { getAuth, signInWithEmailAndPassword, signInWithCustomToken, signOut, sendPasswordResetEmail, reauthenticateWithCredential, EmailAuthProvider } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
@@ -632,7 +632,21 @@ function telaFora(titulo, texto) {
 }
 function carregando(txt = 'Carregando o caixa…') { $('#raiz').innerHTML = `<div class="entrada"><div class="card linha" style="max-width:360px;justify-content:center"><span class="spin" style="color:var(--pri)"></span><span>${esc(txt)}</span></div></div>`; }
 
+/* Avisos gerais da plataforma (manutenção, novidades): faixa no topo do caixa */
+let offAvisos = null;
+function ouvirAvisos() {
+  if (offAvisos) return;
+  offAvisos = onSnapshot(query(collection(db, 'avisosPlataforma'), where('ativo', '==', true)), (q) => {
+    const agora = Date.now(), fech = (lerLS('dc.avisosFechadosCaixa', '') || '').split(','), l = q.docs.map((d) => ({ id: d.id, ...d.data() })).filter((a) => a.inicio <= agora && a.fim >= agora && (a.portais || []).includes('caixa') && !fech.includes(a.id + (a.atualizadoEm || '')));
+    let el = $('#dcAvisos'); if (!l.length) { el?.remove(); return; }
+    if (!el) { el = document.createElement('div'); el.id = 'dcAvisos'; document.body.prepend(el); }
+    const cor = { INFO: ['#EFF6FF', '#1E3A8A', 'ℹ️'], NOVIDADE: ['#F5F3FF', '#5B21B6', '✨'], ALERTA: ['#FFFBEB', '#78350F', '⚠️'], MANUTENCAO: ['#FEF2F2', '#7F1D1D', '🛠️'] };
+    el.innerHTML = l.map((a) => { const [bg, c, ic] = cor[a.tipo] || cor.INFO; return `<div style="background:${bg};color:${c};display:flex;gap:10px;align-items:center;padding:7px 14px;font-size:13.5px;border-bottom:1px solid ${c}22"><span>${ic}</span><span style="flex:1"><b>${esc(a.titulo)}</b>${a.texto ? ' · ' + esc(a.texto) : ''}</span>${a.tipo !== 'MANUTENCAO' ? `<button data-fav="${esc(a.id + (a.atualizadoEm || ''))}" style="border:0;background:none;cursor:pointer;color:inherit">✕</button>` : ''}</div>`; }).join('');
+    $$('[data-fav]', el).forEach((b) => (b.onclick = () => { gravarLS('dc.avisosFechadosCaixa', [...fech, b.dataset.fav].slice(-50).join(',')); b.parentElement.remove(); }));
+  }, () => null);
+}
 async function iniciar(l) {
+  ouvirAvisos();
   carregando();
   S.tid = l.tenantId; S.loja = { id: l.lojaId, nome: l.nome, codigo: l.codigo || '' };
   S.subsBase.forEach((u) => u()); S.subsBase = [];
