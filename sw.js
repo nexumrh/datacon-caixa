@@ -1,6 +1,6 @@
 // DATACON CAIXA — service worker. Guarda SÓ o aplicativo (página e ícones) para abrir sem internet.
 // Dados da empresa nunca passam por aqui: Firestore, servidor e Firebase são de outros endereços e não são interceptados.
-const VERSAO = 'datacon-caixa-v4.0.0';
+const VERSAO = 'datacon-caixa-v4.1.0';
 const B = new URL(self.registration.scope).pathname;
 const APP = [B, B + 'index.html', B + 'manifest.webmanifest', B + 'icone.svg', B + 'icone-192.png'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(VERSAO).then((c) => c.addAll(APP))); self.skipWaiting(); });
