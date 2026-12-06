@@ -250,6 +250,7 @@ details summary{color:var(--pri)}
 .cx-dest{display:flex;align-items:center;gap:10px;border:1px solid var(--linha);border-radius:10px;padding:8px 10px}
 .cx-cego{background:var(--card);border:1px solid var(--linha);border-radius:10px;padding:8px 12px}
 @media (max-width:1100px){.cx-venda{grid-template-columns:1fr}.cx-venda-c{align-items:flex-start;text-align:left}.cx-pag{grid-template-columns:1fr}.cx-pag-res{position:static}}
+.cx-pop{position:fixed;inset:0;z-index:9000;background:rgba(10,23,51,.6);display:flex;align-items:center;justify-content:center;padding:16px}.cx-pop-c{background:#fff;border-radius:18px;padding:14px;max-width:min(760px,94vw);box-shadow:0 30px 80px rgba(0,0,0,.4)}.cx-pop-c img{display:block;max-width:100%;max-height:74vh;border-radius:12px;margin:auto}.cx-pop-img{padding:60px;text-align:center;color:var(--mut)}
 </style>
 </head>
 <body>
@@ -273,11 +274,11 @@ const SERVIDOR = (SERVIDOR_INJ.startsWith('__') ? 'https://datacon.nexumrh1.work
 const AMBIENTE = 'HOMOLOGAÇÃO';
 const URL_SISTEMA = 'https://nexumrh.github.io/datacon';
 const DOMINIO_CPF = 'cpf.datacon.app';
-const VERSAO = '4.1.0';
+const VERSAO = '4.2.0';
 
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
 import { getAuth, signInWithEmailAndPassword, signInWithCustomToken, signOut, sendPasswordResetEmail, reauthenticateWithCredential, EmailAuthProvider } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
-import { getFirestore, doc, getDoc, onSnapshot, collection, query, where, orderBy, limit } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
+import { getFirestore, doc, getDoc, getDocs, onSnapshot, collection, query, where, orderBy, limit } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
 import { getFunctions, httpsCallableFromURL } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-functions.js';
 
 const app = initializeApp(CFG);
@@ -540,7 +541,7 @@ function telaCaixaEntrada(msg = '') {
       <div class="en-sub">CAIXA</div>
       ${emp ? '' : `<label class="en-campo">${SVG_CX}<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10M7 13h6"/></svg><input id="cxCod" inputmode="numeric" maxlength="6" placeholder="Código da empresa (ex.: 1001)" aria-label="Código da empresa"></label>`}
       <label class="en-campo">${SVG_CX}<path d="M3 9l1.5-5h15L21 9M3 9h18v11H3zM9 20v-6h6v6"/></svg><select id="cxLoja" aria-label="Loja"><option value="">Carregando as lojas…</option></select></label>
-      <label class="en-campo">${SVG_CX}<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><input id="cxCpf" inputmode="numeric" placeholder="CPF de quem está abrindo" aria-label="CPF"></label>
+      <label class="en-campo">${SVG_CX}<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><input id="cxCpf" inputmode="numeric" placeholder="CPF ou matrícula de quem está abrindo" aria-label="CPF ou matrícula"></label>
       <label class="en-campo">${SVG_CX}<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><input id="cxSenha" type="password" placeholder="Senha do caixa" aria-label="Senha do caixa" autocomplete="off"><button type="button" class="en-olho" id="cxVer" aria-label="Mostrar senha">${SVG_CX}<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></label>
       <div class="en-msg" id="eMsg" role="alert"></div>
       <button class="en-entrar" type="submit" id="cxBtn">ENTRAR ${SVG_CX}<path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
@@ -552,7 +553,7 @@ function telaCaixaEntrada(msg = '') {
   </div>`;
   if (msg) msgE(msg);
   const sel = $('#cxLoja'), cpf = $('#cxCpf');
-  cpf.oninput = () => (cpf.value = mascaraCpf(cpf.value));
+  cpf.oninput = () => { const v = cpf.value; cpf.value = /^m/i.test(v.trim()) ? 'M' + soDig(v).slice(0, 8) : soDig(v).length <= 8 ? soDig(v) : mascaraCpf(v); };
   $('#cxVer').onclick = () => { const x = $('#cxSenha'); x.type = x.type === 'password' ? 'text' : 'password'; };
   $('#cxCompleto').onclick = () => { E.completo = true; E.etapa = 'senha'; telaEntrada(); };
   if ($('#cxTrocaEmp')) $('#cxTrocaEmp').onclick = () => { localStorage.removeItem(CHAVE_EMP); localStorage.removeItem(CHAVE_LOJA); telaCaixaEntrada(); };
@@ -574,11 +575,12 @@ function telaCaixaEntrada(msg = '') {
     e.preventDefault(); const b = $('#cxBtn'), txt = b.innerHTML; msgE('');
     if (!tid) return msgE('Digite o código da empresa (peça ao administrador).');
     if (!sel.value) return msgE('Escolha a loja.');
-    if (!cpfValido(cpf.value)) return msgE('CPF inválido.');
+    const ehMat = /^M?\d{7,8}$/i.test(cpf.value.replace(/[\s.\-]/g, ''));
+    if (!ehMat && !cpfValido(cpf.value)) return msgE('CPF inválido. Use o CPF ou a matrícula (só os números).');
     if (!$('#cxSenha').value) return msgE('Digite a senha do caixa.');
     b.disabled = true; b.innerHTML = 'ENTRANDO…';
     try {
-      const r = await api('entrarCaixa', { tenantId: tid, lojaId: sel.value, cpf: soDig(cpf.value), senha: $('#cxSenha').value });
+      const r = await api('entrarCaixa', { tenantId: tid, lojaId: sel.value, ...(ehMat ? { matricula: cpf.value } : { cpf: soDig(cpf.value) }), senha: $('#cxSenha').value });
       await signInWithCustomToken(auth, r.token);
       gravarLS(CHAVE_LOJA, r.loja); gravarLS(CHAVE_EMP, { tenantId: r.loja.tenantId, empresa: r.loja.empresa });
       await iniciar(r.loja);
@@ -681,6 +683,8 @@ function ouvirAvisos() {
   if (offAvisos) return;
   offAvisos = onSnapshot(query(collection(db, 'avisosPlataforma'), where('ativo', '==', true)), (q) => {
     const agora = Date.now(), fech = (lerLS('dc.avisosFechadosCaixa', '') || '').split(','), l = q.docs.map((d) => ({ id: d.id, ...d.data() })).filter((a) => a.inicio <= agora && a.fim >= agora && (a.portais || []).includes('caixa') && !fech.includes(a.id + (a.atualizadoEm || '')));
+    const pops = q.docs.map((d) => ({ id: d.id, ...d.data() })).filter((a) => a.inicio <= agora && a.fim >= agora && (a.portais || []).includes('caixa') && a.popup && a.imagem?.id);
+    if (pops.length) mostrarAvisoImagem(pops[0]);
     let el = $('#dcAvisos'); if (!l.length) { el?.remove(); return; }
     if (!el) { el = document.createElement('div'); el.id = 'dcAvisos'; document.body.prepend(el); }
     const cor = { INFO: ['#EFF6FF', '#1E3A8A', 'ℹ️'], NOVIDADE: ['#F5F3FF', '#5B21B6', '✨'], ALERTA: ['#FFFBEB', '#78350F', '⚠️'], MANUTENCAO: ['#FEF2F2', '#7F1D1D', '🛠️'] };
@@ -708,6 +712,7 @@ async function iniciar(l) {
   S.pronto = true;
   montarCasca();
   iniciarInatividade();
+  ouvirOrdensCanceladas();
 }
 function verificarAcesso() {
   if (!S.empresa) { telaFora('Empresa indisponível', 'Não foi possível abrir o ambiente desta empresa.'); return false; }
@@ -763,6 +768,8 @@ const ABAS = [
   { k: 'receber', t: 'Receber vendas', i: 'receber', g: 'Frente de caixa', tk: 'F9', cx: true, badge: () => (S.fila || []).filter((v) => v.status !== 'DESCONTO_PENDENTE').length },
   { k: 'estornos', t: 'Estornos', i: 'estorno', g: 'Frente de caixa', cx: true, badge: () => (S.estornos || []).length },
   { k: 'consulta', t: 'Consulta de preço', i: 'etiqueta', g: 'Frente de caixa', tk: 'F3' },
+  { k: 'ordem', t: 'Consultar ordem', i: 'busca', g: 'Frente de caixa' },
+  { k: 'calculadora', t: 'Calculadora', i: 'cartao', g: 'Frente de caixa' },
   { k: 'resumo', t: 'Resumo do turno', i: 'grafico', g: 'Caixa', cx: true },
   { k: 'movimentos', t: 'Sangria e suprimento', i: 'mov', g: 'Caixa', tk: 'F10', cx: true },
   { k: 'vendasCx', t: 'Vendas do caixa', i: 'lista', g: 'Caixa', cx: true },
@@ -830,7 +837,7 @@ function irPara(k) {
 }
 function renderAba() {
   const c = $('#conteudo'); if (!c) return;
-  const f = { pdv: S.cx ? (el) => { S.aba = 'receber'; $$('.lateral [data-aba]').forEach((b) => b.classList.toggle('ativo', b.dataset.aba === 'receber')); if ($('#tTitulo')) $('#tTitulo').textContent = 'Receber vendas'; telaReceber(el); } : telaAbrir, receber: telaReceber, estornos: telaEstornos, lojas: telaLojas, equipe: telaEquipe, liberacoes: telaLiberacoes, consulta: telaConsulta, resumo: telaResumo, movimentos: telaMovimentos, vendasCx: telaVendasCx, fechar: telaFechar, relatorio: telaRelatorio, atalhos: telaAtalhos, config: telaConfig }[S.aba];
+  const f = { pdv: S.cx ? (el) => { S.aba = 'receber'; $$('.lateral [data-aba]').forEach((b) => b.classList.toggle('ativo', b.dataset.aba === 'receber')); if ($('#tTitulo')) $('#tTitulo').textContent = 'Receber vendas'; telaReceber(el); } : telaAbrir, receber: telaReceber, estornos: telaEstornos, lojas: telaLojas, equipe: telaEquipe, liberacoes: telaLiberacoes, consulta: telaConsulta, ordem: telaOrdem, calculadora: telaCalculadora, resumo: telaResumo, movimentos: telaMovimentos, vendasCx: telaVendasCx, fechar: telaFechar, relatorio: telaRelatorio, atalhos: telaAtalhos, config: telaConfig }[S.aba];
   c.style.padding = ''; f(c); atualizarTopo();
 }
 function focoPadrao() { if (S.aba === 'pdv') $('#pdvBusca')?.focus(); }
@@ -1836,6 +1843,84 @@ async function pdfFechamento({ cx, lanc, esperado, totais, divergencias, obs, pa
   d.setDrawColor(...CINZA); [[M, 'Operador do caixa', cx.operadorNome || ''], [M + CW / 2 + 6, 'Conferente / administrador', '']].forEach(([x, t, n]) => { d.line(x, y, x + CW / 2 - 6, y); d.setFontSize(8); d.setTextColor(...CINZA); d.text(txt(t), x, y + 4); if (n) { d.setTextColor(27, 26, 46); d.text(txt(n), x, y + 8); } });
   rodape();
   return d;
+}
+
+/* ============================================================================================
+   FERRAMENTAS DO CAIXA: consultar ordem e calculadora (parcelas, troco e desconto)
+   ============================================================================================ */
+function telaOrdem(c) {
+  c.innerHTML = `<div class="col" style="max-width:1050px"><div class="cx-cab"><div><h1>Consultar ordem</h1><p class="mut">Digite o número da ordem (VEN-000123 ou só o número) para ver a situação, os itens, os pagamentos e o histórico, e reimprimir o comprovante.</p></div></div>
+    <div class="busca">${ic('busca')}<input class="inp mono" id="oqB" placeholder="Número da ordem" autocomplete="off"></div><div id="oqR"></div></div>`;
+  const b = $('#oqB'), r = $('#oqR');
+  b.onkeydown = async (e) => {
+    if (e.key !== 'Enter') return; e.preventDefault();
+    const m = b.value.toUpperCase().match(/(\d{1,6})/); if (!m) return;
+    const prot = `VEN-${m[1].padStart(6, '0')}`; r.innerHTML = '<div class="card vazio">Procurando…</div>';
+    try {
+      const q = await getDocs(query(collection(db, 'tenants', S.tid, 'vendas'), where('lojaId', '==', S.loja.id), where('protocolo', '==', prot), limit(1)));
+      if (q.empty) { bip(true); r.innerHTML = `<div class="card cx-vazio" style="color:var(--alerta)">${ic('busca', 30)}<b>Ordem ${esc(prot)} não encontrada</b><span class="mut">Confira o número. Aqui aparecem só as ordens desta loja.</span></div>`; return; }
+      const v = { id: q.docs[0].id, ...q.docs[0].data() }; bip();
+      const falta = r2((v.total || 0) - (v.valorPago || 0));
+      r.innerHTML = `<div class="card col"><div class="linha entre"><div><span class="mono cx-prot" style="font-size:22px">${esc(v.protocolo)}</span><div class="peq mut">${esc(v.lojaNome || '')} · registrada em ${fmtData(v.criadoEm)} · vendedor ${esc(v.vendedorNome || '')}</div></div><span class="selo ${COR_STATUS[v.status] || ''}" style="font-size:14px">${esc(STATUS_VENDA[v.status] || v.status)}</span></div>
+        <div class="grade g4"><div class="card cx-kpi"><span>Cliente</span><b style="font-size:16px">${esc(v.clienteNome || '—')}</b><small>${esc(v.clienteCpfMasc || '')}</small></div><div class="card cx-kpi"><span>Total</span><b>${brl(v.total)}</b><small>desconto ${brl(v.descontoTotal || 0)}</small></div><div class="card cx-kpi ok"><span>Pago</span><b>${brl(v.valorPago || 0)}</b></div><div class="card cx-kpi ${falta > 0 ? 'alerta' : ''}"><span>Falta receber</span><b>${brl(Math.max(0, falta))}</b></div></div>
+        <table class="tab"><thead><tr><th>Item</th><th class="d">Qtd</th><th class="d">Total</th></tr></thead><tbody>${(v.itens || []).map((i) => `<tr><td><b>${esc(i.descricao)}</b><div class="peq mut mono">${esc(i.codigo || '')}${i.imei ? ' · IMEI ' + esc(i.imei) : ''}</div></td><td class="d">${i.qtd}</td><td class="d">${brl(i.total)}</td></tr>`).join('')}</tbody></table>
+        ${(v.pagamentos || []).length ? `<div><b>Pagamentos</b><table class="tab"><tbody>${v.pagamentos.map((p) => `<tr><td>${esc(NOME_FORMA[p.forma] || p.forma)}${p.parcelas > 1 ? ` ${p.parcelas}x` : ''}</td><td class="peq">${fmtData(p.em)} · ${esc(p.confirmadoPor || '')}</td><td class="d">${brl(p.valor)}</td></tr>`).join('')}</tbody></table></div>` : ''}
+        ${(v.historico || []).length ? `<details><summary class="peq" style="cursor:pointer">Histórico da ordem (${v.historico.length})</summary><table class="tab"><tbody>${v.historico.map((h) => `<tr><td class="peq">${fmtData(h.em)}</td><td>${esc(h.evento)}${h.obs ? `<div class="peq mut">${esc(h.obs)}</div>` : ''}</td><td class="peq">${esc(h.por || '')}</td></tr>`).join('')}</tbody></table></details>` : ''}
+        <div class="linha"><button class="btn sec" id="oqImp">${ic('imprimir', 15)} Reimprimir comprovante</button>${S.cx && ['AGUARDANDO_PAGAMENTO', 'RESERVA_VENCIDA'].includes(v.status) && v.lojaId === S.loja.id ? `<button class="btn verde" id="oqRec">${ic('check', 15)} Receber esta ordem</button>` : ''}</div></div>`;
+      $('#oqImp').onclick = () => imprimir(htmlCupom(v));
+      if ($('#oqRec')) $('#oqRec').onclick = () => receberVenda(v);
+      b.select();
+    } catch (er) { r.innerHTML = `<div class="aviso erro">${esc(er.message)}</div>`; }
+  };
+  setTimeout(() => b.focus(), 20);
+}
+function telaCalculadora(c) {
+  const juros = lerLS('dc.calc.juros', [0, 0, 0, 2.99, 3.49, 3.99, 4.49, 4.99, 5.49, 5.99, 6.49, 6.99, 7.49]);
+  c.innerHTML = `<div class="col" style="max-width:1100px"><div class="cx-cab"><div><h1>Calculadora</h1><p class="mut">Simule o parcelamento no cartão, o troco e o desconto antes de lançar a venda.</p></div></div>
+    <div class="grade g2">
+      <div class="card col"><h3>${ic('cartao', 17)} Parcelamento no cartão</h3><label class="campo">Valor da venda<input class="inp num" id="clV" inputmode="decimal" style="height:50px;font-size:22px;font-weight:800" placeholder="0,00"></label>
+        <label class="linha peq"><input type="checkbox" id="clRep" checked> Repassar a taxa da maquininha ao cliente</label>
+        <table class="tab"><thead><tr><th>Parcelas</th><th class="d">Taxa (%)</th><th class="d">Parcela</th><th class="d">Total</th></tr></thead><tbody id="clT"></tbody></table>
+        <span class="peq mut">As taxas ficam salvas neste computador: ajuste conforme o contrato da sua maquininha.</span></div>
+      <div class="col">
+        <div class="card col"><h3>${ic('dinheiro', 17)} Troco</h3><div class="grade g2"><label class="campo">Valor a pagar<input class="inp num" id="ctV" inputmode="decimal" placeholder="0,00"></label><label class="campo">Cliente entregou<input class="inp num" id="ctE" inputmode="decimal" placeholder="0,00"></label></div>
+          <div class="linha" style="gap:6px">${[10, 20, 50, 100, 200].map((x) => `<button class="btn sec sm" data-ce="${x}">${brl(x)}</button>`).join('')}</div>
+          <div class="linha entre" style="background:var(--okf);border-radius:12px;padding:12px 16px"><span style="font-weight:700">Troco</span><b class="troco" id="ctR" style="font-size:34px">${brl(0)}</b></div><div id="ctN" class="peq mut"></div></div>
+        <div class="card col"><h3>${ic('desc', 17)} Desconto</h3><div class="grade g2"><label class="campo">Preço<input class="inp num" id="cdV" inputmode="decimal" placeholder="0,00"></label><label class="campo">Desconto (R$ ou %)<input class="inp" id="cdD" placeholder="10% ou 50,00"></label></div>
+          <div class="linha entre"><span>Preço final</span><b id="cdR" style="font-size:24px">${brl(0)}</b></div><div class="peq mut" id="cdP"></div></div></div></div></div>`;
+  const pinta = () => {
+    const v = r2(num($('#clV').value)), rep = $('#clRep').checked;
+    $('#clT').innerHTML = Array.from({ length: Math.min(12, parcelasMax()) }, (_, i) => { const n = i + 1, tx = Number(juros[n]) || 0, total = rep ? r2(v / (1 - tx / 100)) : v; return `<tr><td><b>${n}x</b></td><td class="d"><input class="inp num" data-tx="${n}" value="${String(tx).replace('.', ',')}" style="width:80px;height:30px;margin-left:auto"></td><td class="d">${brl(total / n)}</td><td class="d"><b>${brl(total)}</b></td></tr>`; }).join('');
+    $$('[data-tx]', c).forEach((x) => (x.onchange = () => { juros[Number(x.dataset.tx)] = num(x.value); gravarLS('dc.calc.juros', juros); pinta(); }));
+  };
+  const troco = () => { const v = num($('#ctV').value), e = num($('#ctE').value), t = r2(e - v); $('#ctR').textContent = brl(Math.max(0, t)); $('#ctR').style.color = t < 0 ? 'var(--erro)' : ''; $('#ctN').textContent = t < 0 ? `Faltam ${brl(-t)}.` : t > 0 ? `Sugestão: ${NOTAS.reduce((a, n) => { let r = r2(a.resto); const q = Math.floor((r + 1e-9) / n); if (q) a.txt.push(`${q} × ${n >= 2 ? 'R$ ' + n : brl(n)}`); a.resto = r2(r - q * n); return a; }, { resto: t, txt: [] }).txt.join(' · ')}` : ''; };
+  const desc = () => { const v = num($('#cdV').value), d = lerDesconto($('#cdD').value, v), f = r2(v - d); $('#cdR').textContent = brl(Math.max(0, f)); $('#cdP').textContent = v ? `Desconto de ${brl(d)} (${((d / v) * 100).toFixed(1).replace('.', ',')}%) · seu limite: ${limiteDesconto()}%` : ''; };
+  $('#clV').oninput = pinta; $('#clRep').onchange = pinta; $('#ctV').oninput = troco; $('#ctE').oninput = troco; $('#cdV').oninput = desc; $('#cdD').oninput = desc;
+  $$('[data-ce]', c).forEach((b) => (b.onclick = () => { $('#ctE').value = Number(b.dataset.ce).toFixed(2).replace('.', ','); troco(); }));
+  pinta(); setTimeout(() => $('#clV').focus(), 20);
+}
+/* ---- avisos com imagem (tela cheia ao entrar) e ordem cancelada pelo DATACON ---- */
+function mostrarAvisoImagem(a) {
+  const fech = (lerLS('dc.avisosPopCaixa', '') || '').split(','), chave = a.id + (a.atualizadoEm || '');
+  if (fech.includes(chave) || document.getElementById('dcPop')) return;
+  const el = document.createElement('div'); el.id = 'dcPop'; el.className = 'cx-pop';
+  el.innerHTML = `<div class="cx-pop-c"><div class="cx-pop-img">Carregando o aviso…</div>${a.titulo || a.texto ? `<div class="peq" style="padding:8px 2px 0"><b>${esc(a.titulo || '')}</b>${a.texto ? ` · ${esc(a.texto)}` : ''}</div>` : ''}<div class="linha fim" style="padding-top:10px">${a.link ? `<a class="btn sec" href="${esc(a.link)}" target="_blank" rel="noopener">Saiba mais</a>` : ''}<button class="btn" id="dcPopOk">Entendi</button></div></div>`;
+  document.body.append(el);
+  $('#dcPopOk').onclick = () => { gravarLS('dc.avisosPopCaixa', [...fech, chave].slice(-50).join(',')); el.remove(); };
+  api('imagemBase', { id: a.imagem.id }).then((r) => { const b = r.base64, t = b.startsWith('iVBOR') ? 'png' : b.startsWith('UklGR') ? 'webp' : 'jpeg'; const box = $('.cx-pop-img', el); if (box) box.outerHTML = `<img src="data:image/${t};base64,${b}" alt="${esc(a.titulo || 'Aviso')}">`; }).catch(() => { const box = $('.cx-pop-img', el); if (box) box.textContent = 'Não foi possível carregar a imagem.'; });
+}
+let offCancel = null;
+function ouvirOrdensCanceladas() {
+  offCancel?.(); offCancel = null;
+  if (!S.tid || !S.loja?.id) return;
+  offCancel = onSnapshot(query(collection(db, 'tenants', S.tid, 'notificacoes'), where('para', '==', 'LOJA'), where('lojaId', '==', S.loja.id), where('tipo', '==', 'ORDEM_CANCELADA_ADM')), (q) => {
+    const vistos = (lerLS('dc.cancelVistos', '') || '').split(','), novos = q.docs.map((d) => ({ id: d.id, ...d.data() })).filter((n) => n.em > Date.now() - 2 * 864e5 && !vistos.includes(n.id)).sort((a, b) => a.em - b.em);
+    if (!novos.length || document.getElementById('dcCancel')) return;
+    const n = novos[0], el = document.createElement('div'); el.id = 'dcCancel'; el.className = 'cx-pop';
+    el.innerHTML = `<div class="cx-pop-c" style="max-width:520px"><div class="linha" style="gap:12px;align-items:flex-start"><span style="font-size:34px">⛔</span><div><b style="font-size:18px">Ordem cancelada pelo DATACON</b><p style="margin:6px 0 0">${esc(n.texto)}</p><p class="peq mut" style="margin:6px 0 0">${fmtData(n.em)}</p></div></div><div class="linha fim" style="padding-top:12px"><button class="btn" id="dcCancelOk">Entendi</button></div></div>`;
+    document.body.append(el); bip(true);
+    $('#dcCancelOk').onclick = () => { gravarLS('dc.cancelVistos', [...vistos, n.id].slice(-80).join(',')); el.remove(); ouvirOrdensCanceladas(); };
+  }, () => null);
 }
 
 /* ============================================================================================
