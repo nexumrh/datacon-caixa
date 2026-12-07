@@ -679,6 +679,16 @@ function carregando(txt = 'Carregando o caixa…') { $('#raiz').innerHTML = `<di
 
 /* Avisos gerais da plataforma (manutenção, novidades): faixa no topo do caixa */
 let offAvisos = null;
+/* Manutenção ligada pelo dono no Nexum Pay (statusSistema/manutencao): cobre o caixa até desligar */
+onSnapshot(doc(db, 'statusSistema', 'manutencao'), (s) => {
+  const m = s.exists() ? s.data() : null; let el = document.getElementById('dcManut');
+  if (!m || !m.ativo) { el?.remove(); return; }
+  if (!el) { el = document.createElement('div'); el.id = 'dcManut'; el.style.cssText = 'position:fixed;inset:0;z-index:9999;background:#050E26f2;display:flex;align-items:center;justify-content:center;padding:20px;font-family:inherit'; document.body.appendChild(el); }
+  const t = (x) => String(x ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  el.innerHTML = `<div style="background:#fff;color:#0F172A;border-radius:20px;max-width:440px;width:100%;padding:32px;text-align:center;box-shadow:0 30px 80px #0008"><div style="width:64px;height:64px;border-radius:18px;background:#FEF3C7;color:#B45309;display:grid;place-items:center;margin:0 auto 14px"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></div>
+    <h2 style="margin:0 0 8px">DATACON CAIXA em manutenção</h2><p style="color:#64748B;margin:0 0 12px">${t(m.mensagem || 'Estamos melhorando o sistema. Volte em instantes.')}</p>${m.previsao ? `<p style="margin:0 0 14px"><b>Previsão de volta: ${t(m.previsao)}</b></p>` : ''}<p style="color:#64748B;font-size:13px;margin:0">A tela libera sozinha quando a manutenção terminar.</p></div>`;
+}, () => null);
+
 function ouvirAvisos() {
   if (offAvisos) return;
   offAvisos = onSnapshot(query(collection(db, 'avisosPlataforma'), where('ativo', '==', true)), (q) => {
