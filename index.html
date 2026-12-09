@@ -802,7 +802,7 @@ function assinarDados() {
     S.subs.push(onSnapshot(query(T('vendas'), where('lojaId', '==', loja), where('status', 'in', ['AGUARDANDO_PAGAMENTO', 'RESERVA_VENCIDA', 'DESCONTO_PENDENTE']), orderBy('criadoEm', 'desc'), limit(200)), (q) => { S.fila = q.docs.map((d) => ({ id: d.id, ...d.data() })); atualizarBadges(); if (S.aba === 'receber') renderAba(); }, erroLista('as vendas')));
     S.subs.push(onSnapshot(query(T('vendas'), where('lojaId', '==', loja), where('estornoPendente', '==', true), limit(100)), (q) => { S.estornos = listarEstornos(q.docs.map((d) => ({ id: d.id, ...d.data() }))); atualizarBadges(); if (S.aba === 'estornos') renderAba(); }, erroLista('os estornos')));
   }
-  if (S.cx) S.subs.push(onSnapshot(query(T('lancamentosCaixa'), where('caixaId', '==', S.cx.id), orderBy('em', 'desc')), (q) => { S.lanc = q.docs.map((d) => ({ id: d.id, ...d.data() })); atualizarResumo(); if (['movimentos', 'vendasCx', 'resumo'].includes(S.aba)) renderAba(); }, erroLista('os lançamentos do caixa')));
+  if (S.cx) S.subs.push(onSnapshot(query(T('lancamentosCaixa'), where('caixaId', '==', S.cx.id), where('lojaId', '==', S.cx.lojaId), orderBy('em', 'desc')), (q) => { S.lanc = q.docs.map((d) => ({ id: d.id, ...d.data() })); atualizarResumo(); if (['movimentos', 'vendasCx', 'resumo'].includes(S.aba)) renderAba(); }, erroLista('os lançamentos do caixa')));
 }
 function listarEstornos(vendas) {
   return vendas.flatMap((v) => [
@@ -2335,6 +2335,8 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') addEventList
     const t = await u.getIdTokenResult(), lem = lerLS(CHAVE_LOJA, null);
     // sessão antiga (conta da plataforma, ou login completo sem o código): sai e volta para a entrada do caixa
     if ((t.claims.plat && !String(t.claims.tid || '').startsWith('DEMO-')) || (t.claims.exige2fa && Number(t.claims.mfa) !== Number(t.claims.auth_time))) { await signOut(auth); E.etapa = 'senha'; return entrada(); }
+    // Admin Master na empresa de teste: sempre com o perfil Caixa
+    if (t.claims.plat) { await api('entrarEmpresaTeste', { papel: 'CAIXA' }); await u.getIdToken(true); }
     if (lem && t.claims.tid === lem.tenantId) return iniciar(lem);
     await aposLogin();
   } catch (e) { entrada(e.message); }
