@@ -251,6 +251,41 @@ details summary{color:var(--pri)}
 .cx-cego{background:var(--card);border:1px solid var(--linha);border-radius:10px;padding:8px 12px}
 @media (max-width:1100px){.cx-venda{grid-template-columns:1fr}.cx-venda-c{align-items:flex-start;text-align:left}.cx-pag{grid-template-columns:1fr}.cx-pag-res{position:static}}
 .cx-pop{position:fixed;inset:0;z-index:9000;background:rgba(10,23,51,.6);display:flex;align-items:center;justify-content:center;padding:16px}.cx-pop-c{background:#fff;border-radius:18px;padding:14px;max-width:min(760px,94vw);box-shadow:0 30px 80px rgba(0,0,0,.4)}.cx-pop-c img{display:block;max-width:100%;max-height:74vh;border-radius:12px;margin:auto}.cx-pop-img{padding:60px;text-align:center;color:var(--mut)}
+/* ===== cabeçalho, consulta de preço e abertura do caixa ===== */
+.cx-hero{display:flex;align-items:center;gap:16px;padding:18px 22px;border-radius:14px;color:#fff;background:linear-gradient(120deg,var(--ink) 0%,var(--ink2) 55%,var(--pri) 100%);box-shadow:0 8px 26px rgba(10,23,51,.16);flex-wrap:wrap}
+.cx-hero.verde{background:linear-gradient(120deg,var(--ink) 0%,#0B4A3A 58%,var(--ok) 100%)}
+.cx-hero-ic{width:50px;height:50px;border-radius:14px;background:rgba(255,255,255,.14);display:grid;place-items:center;flex:none}
+.cx-hero-t{flex:1;min-width:240px}.cx-hero-t h1{color:#fff;font-size:22px}.cx-hero-t p{margin:4px 0 0;font-size:13.5px;opacity:.82;max-width:780px}
+.cx-hero-k{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);border-radius:10px;padding:6px 12px;color:#fff;font:700 13px var(--f)}.cx-hero-k .mut{color:rgba(255,255,255,.75)}
+.cx-hero-d{font-size:13px;opacity:.85;text-transform:capitalize}
+.cq-busca{position:relative;display:flex;align-items:center;background:#fff;border:2px solid var(--pri);border-radius:14px;box-shadow:0 6px 22px rgba(26,92,255,.12);padding:0 16px;gap:12px}
+.cq-busca>svg{color:var(--pri);flex:none}.cq-busca input{flex:1;border:0;outline:0;height:64px;font-size:20px;background:none;min-width:0}
+.cq-enter{font-size:12px;color:var(--mut);background:var(--linha2);border-radius:8px;padding:4px 10px;white-space:nowrap}@media(max-width:700px){.cq-enter{display:none}}
+.cq-dicas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}@media(max-width:800px){.cq-dicas{grid-template-columns:1fr}}
+.cq-dica{background:#fff;border:1px dashed var(--linha);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:4px;color:var(--mut);font-size:13px}.cq-dica svg{color:var(--pri);margin-bottom:6px}.cq-dica b{color:var(--texto);font-size:14.5px}
+.cq-nada{background:#fff;border:1px solid var(--linha);border-radius:12px;padding:34px;display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--mut);text-align:center}.cq-nada svg{color:var(--mut)}.cq-nada b{color:var(--texto)}.cq-nada.erro svg{color:var(--erro)}
+.cq-info{font-size:13px;color:var(--mut)}.cq-info b{color:var(--texto)}
+.cq-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.cq-card{display:flex;flex-direction:column;gap:6px;text-align:left;background:#fff;border:1px solid var(--linha);border-radius:12px;padding:14px;cursor:pointer;transition:border-color .15s,box-shadow .15s,transform .15s}
+.cq-card:hover{border-color:var(--pri);box-shadow:0 8px 22px rgba(27,26,46,.08);transform:translateY(-1px)}
+.cq-nome{font-size:15px;line-height:1.3}.cq-valor{font-size:24px;font-weight:800;color:var(--ink);margin-top:auto;letter-spacing:-.02em}
+.cq-det{display:grid;grid-template-columns:minmax(0,1fr) 260px;background:#fff;border:1px solid var(--linha);border-radius:14px;overflow:hidden;box-shadow:0 2px 10px rgba(27,26,46,.04)}@media(max-width:800px){.cq-det{grid-template-columns:1fr}}
+.cq-det-i{padding:20px;display:flex;flex-direction:column;gap:12px}.cq-det-n{font-size:21px}
+.cq-tags{display:flex;flex-wrap:wrap;gap:8px}.cq-tags span{background:var(--soft);border:1px solid var(--linha2);border-radius:10px;padding:6px 12px;display:flex;flex-direction:column}.cq-tags em{font-style:normal;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);font-weight:600}
+.cq-preco{background:linear-gradient(160deg,var(--ink),var(--ink3));color:#fff;padding:22px;display:flex;flex-direction:column;justify-content:center;gap:4px}.cq-preco span{font-size:12px;text-transform:uppercase;letter-spacing:.08em;opacity:.75}.cq-preco b{font-size:36px;font-weight:800;letter-spacing:-.02em}.cq-preco small{opacity:.75}
+.ab-grade{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:16px;align-items:start}@media(max-width:900px){.ab-grade{grid-template-columns:1fr}}
+.ab-passo{display:flex;align-items:center;gap:10px}.ab-passo i{font-style:normal;width:26px;height:26px;border-radius:50%;background:var(--pri);color:#fff;display:grid;place-items:center;font-size:13px;font-weight:700}
+.ab-lojas{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.ab-loja{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1.5px solid var(--linha);border-radius:12px;background:#fff;cursor:pointer;text-align:left}.ab-loja svg{color:var(--mut);flex:none}.ab-loja span{display:flex;flex-direction:column}.ab-loja small{color:var(--mut);font-size:12px}
+.ab-loja.on{border-color:var(--pri);background:var(--pris);box-shadow:0 0 0 3px rgba(26,92,255,.12)}.ab-loja.on svg{color:var(--pri)}
+.ab-valor{display:flex;align-items:center;gap:10px;border:2px solid var(--linha);border-radius:14px;padding:0 18px;background:var(--soft)}.ab-valor:focus-within{border-color:var(--ok);background:#fff;box-shadow:0 0 0 4px rgba(14,138,95,.12)}
+.ab-valor span{font-size:22px;font-weight:700;color:var(--mut)}.ab-valor input{flex:1;border:0;outline:0;background:none;height:70px;font-size:34px;font-weight:800;min-width:0;letter-spacing:-.02em}
+.ab-rapidos{display:flex;flex-wrap:wrap;gap:8px}.ab-rapidos button{border:1px solid var(--linha);background:#fff;border-radius:99px;padding:6px 14px;font-weight:600;font-size:13px;cursor:pointer}.ab-rapidos button:hover{border-color:var(--ok);color:var(--ok)}
+.ab-notas summary{cursor:pointer;font-weight:600;font-size:13.5px;display:flex;align-items:center;gap:8px;color:var(--ink3)}
+.ab-lado{position:sticky;top:12px}
+.ab-resumo{border-top:4px solid var(--ok)}.ab-kv{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:6px 0;border-bottom:1px dashed var(--linha2)}.ab-kv span{color:var(--mut)}
+.ab-total{display:flex;justify-content:space-between;align-items:baseline;padding:10px 0}.ab-total span{color:var(--mut);font-weight:600}.ab-total b{font-size:30px;font-weight:800;color:var(--ok);letter-spacing:-.02em}
+.ab-check{display:flex;flex-direction:column;gap:9px}.ab-check div{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;color:var(--mut)}.ab-check svg{color:var(--ok);flex:none;margin-top:2px}
 </style>
 </head>
 <body>
@@ -776,9 +811,7 @@ function aoMudarEstoque() { if (S.aba === 'pdv' && $('#pdvBusca')) { renderCarri
 const ABAS = [
   { k: 'pdv', t: 'Abrir caixa', i: 'carrinho', g: 'Frente de caixa', oculto: true },
   { k: 'receber', t: 'Receber vendas', i: 'receber', g: 'Frente de caixa', tk: 'F9', cx: true, badge: () => (S.fila || []).filter((v) => v.status !== 'DESCONTO_PENDENTE').length },
-  { k: 'estornos', t: 'Estornos', i: 'estorno', g: 'Frente de caixa', cx: true, badge: () => (S.estornos || []).length },
   { k: 'consulta', t: 'Consulta de preço', i: 'etiqueta', g: 'Frente de caixa', tk: 'F3' },
-  { k: 'ordem', t: 'Consultar ordem', i: 'busca', g: 'Frente de caixa' },
   { k: 'calculadora', t: 'Calculadora', i: 'cartao', g: 'Frente de caixa' },
   { k: 'resumo', t: 'Resumo do turno', i: 'grafico', g: 'Caixa', cx: true },
   { k: 'movimentos', t: 'Sangria e suprimento', i: 'mov', g: 'Caixa', tk: 'F10', cx: true },
@@ -856,37 +889,50 @@ function focoPadrao() { if (S.aba === 'pdv') $('#pdvBusca')?.focus(); }
    ABERTURA DO CAIXA
    ============================================================================================ */
 function telaAbrir(c) {
-  const podeAbrir = pode('caixa.cadastrar');
-  c.innerHTML = `<div class="col" style="max-width:980px">
-    <div><h1>Abrir o caixa</h1><p class="mut" style="margin:2px 0 0">Conte o dinheiro do troco que está na gaveta. O caixa fica no seu nome até o fechamento.</p></div>
-    <div class="grade g2">
-      <div class="card col">
-        ${podeAbrir ? '' : '<div class="aviso alerta">O seu perfil não abre caixa. Peça ao administrador a permissão "DATACON CAIXA: cadastrar".</div>'}
-        <label class="campo">Loja do caixa<select class="inp" id="aLoja">${S.lojas.map((l) => `<option value="${esc(l.lojaId)}" ${l.lojaId === S.loja?.id ? 'selected' : ''}>${esc((l.codigo ? l.codigo + ' · ' : '') + l.nome)}</option>`).join('')}</select></label>
-        <label class="campo">Troco inicial (dinheiro na gaveta)<input class="inp num" id="aValor" inputmode="decimal" placeholder="0,00" style="height:50px;font-size:20px"></label>
-        <details><summary class="peq" style="cursor:pointer">Contar por cédulas e moedas</summary><div style="margin-top:8px">${htmlNotas('an')}</div></details>
-        <label class="campo">Observação (opcional)<input class="inp" id="aObs" maxlength="200"></label>
-        <button class="btn lg larg verde" id="aBtn" ${podeAbrir ? '' : 'disabled'}>${ic('caixa')} Abrir caixa</button>
+  const podeAbrir = pode('caixa.cadastrar'), agoraTxt = new Date().toLocaleString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long', hour: '2-digit', minute: '2-digit' });
+  c.innerHTML = `<div class="col" style="max-width:1120px">
+    <div class="cx-hero verde"><span class="cx-hero-ic">${ic('caixa', 24)}</span><div class="cx-hero-t"><h1>Abertura do caixa</h1><p>Conte o troco que está na gaveta e confirme. O caixa fica no seu nome até o fechamento.</p></div><div class="cx-hero-d">${esc(agoraTxt)}</div></div>
+    ${podeAbrir ? '' : '<div class="aviso alerta">O seu perfil não abre caixa. Peça ao administrador a permissão "DATACON CAIXA: cadastrar".</div>'}
+    <div class="ab-grade">
+      <div class="col">
+        <div class="card col"><div class="ab-passo"><i>1</i><b>Loja do caixa</b></div>
+          <div class="ab-lojas">${S.lojas.map((l) => `<button class="ab-loja ${l.lojaId === S.loja?.id ? 'on' : ''}" data-loja="${esc(l.lojaId)}">${ic('loja', 20)}<span><b>${esc(l.nome)}</b><small>${esc(l.codigo || '')}</small></span></button>`).join('')}</div>
+          <input type="hidden" id="aLoja" value="${esc(S.loja?.id || S.lojas[0]?.lojaId || '')}"></div>
+        <div class="card col"><div class="ab-passo"><i>2</i><b>Troco inicial na gaveta</b></div>
+          <div class="ab-valor"><span>R$</span><input id="aValor" inputmode="decimal" placeholder="0,00" autocomplete="off"></div>
+          <div class="ab-rapidos">${[0, 50, 100, 150, 200, 300].map((v) => `<button data-rap="${v}">${v ? brl(v) : 'Sem troco'}</button>`).join('')}</div>
+          <details class="ab-notas" open><summary>${ic('dinheiro', 16)} Contar por cédulas e moedas</summary><div style="margin-top:10px">${htmlNotas('an')}</div></details></div>
+        <div class="card col"><div class="ab-passo"><i>3</i><b>Observação</b><span class="mut peq">(opcional)</span></div><input class="inp" id="aObs" maxlength="200" placeholder="Ex.: troco conferido com o gerente"></div>
       </div>
-      <div class="card col"><h2>Antes de abrir</h2>
-        <ul class="mut" style="margin:0;padding-left:18px;line-height:1.9">
-          <li>Confira se a impressora de cupom está ligada (Preferências &rsaquo; papel).</li>
-          <li>Só é possível ter um caixa aberto por operador.</li>
-          <li>Vendas lançadas aqui ou pelos vendedores aparecem em <b>Receber vendas</b>.</li>
-          <li>Recebimentos só são confirmados com internet.</li>
-          <li>No fechamento, diferenças precisam de justificativa e avisam o administrador.</li>
-        </ul>
-        ${S.carrinho.length ? `<div class="aviso info">Há ${S.carrinho.length} produto(s) guardado(s) do cupom anterior: eles voltam ao abrir o caixa.</div>` : ''}
+      <div class="col ab-lado">
+        <div class="card col ab-resumo"><h2>Resumo da abertura</h2>
+          <div class="ab-kv"><span>Operador</span><b>${esc(S.membro?.nome || '')}</b></div>
+          <div class="ab-kv"><span>Loja</span><b id="abLoja">${esc(S.loja?.nome || '')}</b></div>
+          <div class="ab-kv"><span>Data e hora</span><b>${new Date().toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })}</b></div>
+          <div class="ab-total"><span>Troco inicial</span><b id="abTot">${brl(0)}</b></div>
+          <button class="btn lg larg verde" id="aBtn" ${podeAbrir ? '' : 'disabled'}>${ic('caixa')} Abrir caixa</button></div>
+        <div class="card col"><h3>Antes de abrir</h3>
+          <div class="ab-check">${[['imprimir', 'Impressora de cupom ligada e com papel'], ['usuario', 'Um caixa aberto por operador'], ['receber', 'Vendas dos vendedores aparecem em Receber vendas'], ['relogio', 'Venda sem pagamento em 1 hora é cancelada sozinha'], ['alerta', 'Diferença no fechamento precisa de justificativa']].map(([i, t]) => `<div>${ic(i, 16)}<span>${t}</span></div>`).join('')}</div>
+          ${S.carrinho.length ? `<div class="aviso info">Há ${S.carrinho.length} produto(s) guardado(s) do cupom anterior: eles voltam ao abrir o caixa.</div>` : ''}</div>
       </div>
     </div></div>`;
-  ligarNotas('an', (v) => ($('#aValor').value = v.toFixed(2).replace('.', ',')));
-  $('#aLoja').onchange = () => { const l = S.lojas.find((x) => x.lojaId === $('#aLoja').value); if (l) { S.loja = { id: l.lojaId, nome: l.nome, codigo: l.codigo }; gravarLS(CHAVE_LOJA, l); assinarDados(); atualizarTopo(); } };
+  const tot = () => { $('#abTot').textContent = brl(num($('#aValor').value)); };
+  $('#aValor').oninput = tot;
+  ligarNotas('an', (v) => { $('#aValor').value = v.toFixed(2).replace('.', ','); tot(); });
+  $$('[data-rap]').forEach((b) => (b.onclick = () => { $('#aValor').value = Number(b.dataset.rap).toFixed(2).replace('.', ','); tot(); }));
+  $$('[data-loja]').forEach((b) => (b.onclick = () => {
+    $$('[data-loja]').forEach((x) => x.classList.toggle('on', x === b)); $('#aLoja').value = b.dataset.loja;
+    const l = S.lojas.find((x) => x.lojaId === b.dataset.loja); if (l) { S.loja = { id: l.lojaId, nome: l.nome, codigo: l.codigo }; gravarLS(CHAVE_LOJA, l); assinarDados(); atualizarTopo(); $('#abLoja').textContent = l.nome; }
+  }));
+  setTimeout(() => $('#aValor').focus(), 30);
   acao($('#aBtn'), async () => {
     const lojaId = $('#aLoja').value, v = num($('#aValor').value);
     if (!lojaId) throw new Error('Escolha a loja.');
     if (!(await confirmar(`Abrir o caixa na loja <b>${esc(S.lojas.find((l) => l.lojaId === lojaId)?.nome)}</b> com troco de <b>${brl(v)}</b>?`, { ok: 'Abrir caixa' }))) return;
     const r = await api('abrirCaixa', { lojaId, valorInicial: v, obs: $('#aObs').value });
-    toast(`Caixa ${r.codigo} aberto`, 'ok'); await carregarCaixa(); montarCasca();
+    toast(`Caixa ${r.codigo} aberto`, 'ok');
+    if (r.estornos?.qtd) toast(`${r.estornos.qtd} estorno(s) do SOLUTION (${brl(r.estornos.total)}) descontado(s) do caixa: entregue o valor em dinheiro ao cliente.`);
+    await carregarCaixa(); montarCasca();
   });
 }
 /* Contagem de cédulas e moedas */
@@ -1496,31 +1542,39 @@ function pagarEstorno(e) {
    ============================================================================================ */
 function telaConsulta(c) {
   c.style.padding = '';
-  c.innerHTML = `<div class="col" style="max-width:1000px"><div><h1>Consulta de preço</h1><p class="mut" style="margin:2px 0 0">Leia a etiqueta, o IMEI ou o código de barras. Mostra o preço, a situação e em que loja o item está.</p></div>
-    <div class="busca">${ic('busca')}<input class="inp" id="cqB" placeholder="Código, IMEI, código de barras ou nome" autocomplete="off"></div>
+  c.innerHTML = `<div class="col" style="max-width:1120px">
+    <div class="cx-hero"><span class="cx-hero-ic">${ic('etiqueta', 24)}</span><div class="cx-hero-t"><h1>Consulta de preço</h1><p>Leia a etiqueta, o IMEI ou o código de barras. Digitando, aparecem os itens desta loja; tecle Enter para procurar em todo o estoque da empresa.</p></div><kbd class="cx-hero-k">F3</kbd></div>
+    <div class="cq-busca">${ic('busca', 22)}<input id="cqB" placeholder="Leia ou digite: código, IMEI, código de barras ou nome" autocomplete="off"><span class="cq-enter">Enter procura em todas as lojas</span></div>
     <div id="cqR"></div></div>`;
   const b = $('#cqB'), r = $('#cqR');
+  const vazio = () => `<div class="cq-dicas">${[['etiqueta', 'Etiqueta ou QR Code', 'Aponte o leitor para a etiqueta do produto (APA, CAP, PEL, ACE).'], ['caixa', 'IMEI do aparelho', '15 números: na caixa do aparelho ou discando *#06#.'], ['lista', 'Código de barras', 'EAN da embalagem de capas, películas e acessórios.']].map(([i, t, d]) => `<div class="cq-dica">${ic(i, 22)}<b>${t}</b><span>${d}</span></div>`).join('')}</div>`;
   const local = () => {
     const l = itensDisponiveis(b.value);
-    r.innerHTML = norm(b.value).length < 2 ? '<div class="vazio">Digite ou leia um código.</div>' : !l.length ? '<div class="vazio">Nada disponível nesta loja com esse termo. Tecle Enter para procurar em todo o estoque.</div>'
-      : `<div class="card" style="padding:0"><table class="tab"><thead><tr><th>Produto</th><th>Código</th><th>Disponível nesta loja</th><th class="d">Preço</th></tr></thead><tbody>${l.map((p) => `<tr><td><b>${esc(descricaoItem(p))}</b>${p.imei ? `<div class="peq mut">IMEI ${esc(p.imei)}</div>` : ''}</td><td class="mono">${esc(p.codigo)}</td><td>${p.itemTipo === 'APARELHO' ? '<span class="selo ok">Disponível</span>' : `${S.saldos[p.id] || 0} un.`}</td><td class="d"><b style="font-size:17px">${brl(p.preco)}</b></td></tr>`).join('')}</tbody></table></div>`;
+    r.innerHTML = norm(b.value).length < 2 ? vazio() : !l.length ? `<div class="cq-nada">${ic('busca', 26)}<b>Nada disponível nesta loja com esse termo</b><span>Tecle <kbd>Enter</kbd> para procurar em todo o estoque da empresa.</span></div>`
+      : `<div class="cq-info"><b>${l.length}</b> item(ns) disponível(is) nesta loja</div><div class="cq-grade">${l.map((p) => `<button class="cq-card" data-cod="${esc(p.imei || p.codigo)}"><div class="linha entre"><span class="selo ${p.itemTipo === 'APARELHO' ? 'azul' : ''}">${p.itemTipo === 'APARELHO' ? 'Aparelho' : 'Acessório'}</span><span class="selo ok">${p.itemTipo === 'APARELHO' ? 'Disponível' : `${S.saldos[p.id] || 0} un.`}</span></div><b class="cq-nome">${esc(descricaoItem(p))}</b><span class="mono peq mut">${esc(p.codigo)}${p.imei ? ' · ' + esc(p.imei) : ''}</span><div class="cq-valor">${brl(p.preco)}</div></button>`).join('')}</div>`;
+    $$('[data-cod]', r).forEach((x) => (x.onclick = () => { b.value = x.dataset.cod; buscar(); }));
   };
-  b.oninput = local;
-  b.onkeydown = async (e) => {
-    if (e.key !== 'Enter' || b.value.trim().length < 3) return;
-    e.preventDefault();
+  const buscar = async () => {
+    if (b.value.trim().length < 3) return;
     try {
       const x = await api('localizarItem', { termo: b.value.trim() });
-      if (!x.itens.length) { bip(true); r.innerHTML = '<div class="aviso alerta">Produto não encontrado.</div>'; return; }
+      if (!x.itens.length) { bip(true); r.innerHTML = `<div class="cq-nada erro">${ic('alerta', 26)}<b>Produto não encontrado</b><span>Confira o código ou o IMEI e leia de novo.</span></div>`; return; }
       bip();
-      r.innerHTML = x.itens.map((i) => `<div class="card col"><div class="linha entre"><div><span class="selo azul">${i.itemTipo === 'APARELHO' ? 'Aparelho' : 'Acessório'}</span><h2 style="margin-top:6px">${esc(descricaoItem(i))}</h2><div class="mono peq mut">${esc(i.codigo)}${i.imei ? ' · IMEI ' + esc(i.imei) : ''}${i.codigoBarras ? ' · EAN ' + esc(i.codigoBarras) : ''}</div></div><div style="text-align:right"><span class="peq mut">Preço de venda</span><div style="font-size:30px;font-weight:800">${i.preco != null ? brl(i.preco) : '—'}</div></div></div>
-        ${i.itemTipo === 'APARELHO' ? `<div class="linha"><span class="selo ${i.status === 'DISPONIVEL' ? 'ok' : 'alerta'}">${esc(i.status)}</span><span>${esc(i.lojaNome || '')}${i.lojaId === S.loja?.id ? ' (esta loja)' : ''}</span>${i.foraDasSuasLojas ? '<span class="peq mut">fora das suas lojas</span>' : ''}${i.garantiaAte ? `<span class="peq mut">garantia até ${new Date(i.garantiaAte).toLocaleDateString('pt-BR')}</span>` : ''}</div>`
-        : `<table class="tab"><thead><tr><th>Loja</th><th class="d">Saldo</th><th class="d">Reservado</th><th class="d">Disponível</th></tr></thead><tbody>${(i.saldos || []).map((sd) => `<tr><td>${esc(S.lojas.find((l) => l.lojaId === sd.lojaId)?.nome || sd.lojaId)}${sd.lojaId === S.loja?.id ? ' <span class="selo azul">esta loja</span>' : ''}</td><td class="d">${sd.qtd}</td><td class="d">${sd.reservado || 0}</td><td class="d"><b>${Math.max(0, sd.qtd - (sd.reservado || 0))}</b></td></tr>`).join('') || '<tr><td colspan="4" class="mut">Sem saldo nas suas lojas.</td></tr>'}</tbody></table>`}
-        ${S.cx && pode('vendas.cadastrar') && ((i.itemTipo === 'APARELHO' && i.status === 'DISPONIVEL' && i.lojaId === S.loja.id) || (i.itemTipo === 'ACESSORIO' && (i.saldos || []).some((sd) => sd.lojaId === S.loja.id && sd.qtd - (sd.reservado || 0) > 0))) ? `<div><button class="btn" data-lanca="${esc(i.id)}">${ic('carrinho', 15)} Lançar no cupom</button></div>` : ''}</div>`).join('');
+      r.innerHTML = x.itens.map((i) => { const aqui = i.itemTipo === 'APARELHO' ? i.status === 'DISPONIVEL' && i.lojaId === S.loja?.id : (i.saldos || []).some((sd) => sd.lojaId === S.loja?.id && sd.qtd - (sd.reservado || 0) > 0);
+        return `<div class="cq-det"><div class="cq-det-i">
+          <div class="linha"><span class="selo azul">${i.itemTipo === 'APARELHO' ? 'Aparelho' : 'Acessório'}</span><span class="selo ${aqui ? 'ok' : 'alerta'}">${aqui ? 'Disponível nesta loja' : 'Indisponível nesta loja'}</span></div>
+          <h2 class="cq-det-n">${esc(descricaoItem(i))}</h2>
+          <div class="cq-tags">${[['Código', i.codigo], i.imei ? ['IMEI', i.imei] : null, i.codigoBarras ? ['EAN', i.codigoBarras] : null].filter(Boolean).map(([k, v]) => `<span><em>${k}</em><b class="mono">${esc(v)}</b></span>`).join('')}</div>
+          ${i.itemTipo === 'APARELHO' ? `<div class="cq-tags">${[['Situação', esc(i.status)], ['Loja', esc(i.lojaNome || '') + (i.lojaId === S.loja?.id ? ' (esta loja)' : '')], i.garantiaAte ? ['Garantia até', new Date(i.garantiaAte).toLocaleDateString('pt-BR')] : null].filter(Boolean).map(([k, v]) => `<span><em>${k}</em><b>${v}</b></span>`).join('')}${i.foraDasSuasLojas ? '<span><em>Atenção</em><b>fora das suas lojas</b></span>' : ''}</div>`
+          : `<table class="tab cq-tab"><thead><tr><th>Loja</th><th class="d">Saldo</th><th class="d">Reservado</th><th class="d">Disponível</th></tr></thead><tbody>${(i.saldos || []).map((sd) => `<tr><td>${esc(S.lojas.find((l) => l.lojaId === sd.lojaId)?.nome || sd.lojaId)}${sd.lojaId === S.loja?.id ? ' <span class="selo azul">esta loja</span>' : ''}</td><td class="d">${sd.qtd}</td><td class="d">${sd.reservado || 0}</td><td class="d"><b>${Math.max(0, sd.qtd - (sd.reservado || 0))}</b></td></tr>`).join('') || '<tr><td colspan="4" class="mut">Sem saldo nas suas lojas.</td></tr>'}</tbody></table>`}
+          ${S.cx && pode('vendas.cadastrar') && aqui ? `<div><button class="btn lg" data-lanca="${esc(i.id)}">${ic('carrinho', 16)} Lançar no cupom</button></div>` : ''}</div>
+          <div class="cq-preco"><span>Preço de venda</span><b>${i.preco != null ? brl(i.preco) : '—'}</b>${i.precoMinimo ? `<small>mínimo ${brl(i.precoMinimo)}</small>` : ''}</div></div>`; }).join('');
       $$('[data-lanca]', r).forEach((bt) => (bt.onclick = () => { const i = x.itens.find((y) => y.id === bt.dataset.lanca); if (i.itemTipo === 'ACESSORIO') { const sd = i.saldos.find((z) => z.lojaId === S.loja.id); S.saldos[i.id] = Math.max(S.saldos[i.id] || 0, sd.qtd - (sd.reservado || 0)); } irPara('pdv'); adicionar(i); }));
       b.select();
     } catch (er) { bip(true); toast(er.message, true); }
   };
+  b.oninput = local;
+  b.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); buscar(); } };
   local(); setTimeout(() => b.focus(), 20);
 }
 
@@ -1689,12 +1743,11 @@ function telaFechar(c) {
   const pend = [
     [!parciais.length, parciais.length ? `${parciais.length} venda(s) com pagamento parcial neste caixa e saldo em aberto` : 'Nenhuma venda com pagamento parcial em aberto'],
     [!S.carrinho.length, S.carrinho.length ? 'Há produtos no cupom em lançamento que não foram registrados' : 'Nenhum cupom em lançamento'],
-    [!(S.estornos || []).length, (S.estornos || []).length ? `${S.estornos.length} estorno(s) autorizado(s) aguardando pagamento` : 'Nenhum estorno pendente'],
   ];
   const rec = S.lanc.filter((x) => x.tipo === 'RECEBIMENTO'), nVendas = new Set(rec.map((x) => x.vendaId)).size;
   c.innerHTML = `<div class="col" style="max-width:1180px">
-    <div class="cx-cab"><div><h1>Fechamento do caixa ${esc(S.cx.codigo)}</h1><p class="mut">Conte o dinheiro da gaveta e some os comprovantes de cada forma. As diferenças ficam registradas, o administrador é avisado e o relatório em PDF pode ser enviado por e-mail ou WhatsApp.</p></div>
-      <label class="linha peq cx-cego"><input type="checkbox" id="fCego" ${cego ? 'checked' : ''}> Conferência cega <span class="mut">(esconde o esperado)</span></label></div>
+    <div class="cx-hero"><span class="cx-hero-ic">${ic('fechar', 24)}</span><div class="cx-hero-t"><h1>Fechamento do caixa ${esc(S.cx.codigo)}</h1><p>Conte a gaveta e some os comprovantes de cada forma. Diferenças ficam registradas, o administrador é avisado e o relatório em PDF vai por e-mail ou WhatsApp.</p></div>
+      <label class="linha peq cx-cego cx-hero-k"><input type="checkbox" id="fCego" ${cego ? 'checked' : ''}> Conferência cega <span class="mut">(esconde o esperado)</span></label></div>
     <div class="cx-passos"><div class="on"><i>1</i>Conferir pendências</div><div class="on"><i>2</i>Contar a gaveta e os comprovantes</div><div><i>3</i>Revisar e fechar</div><div><i>4</i>Relatório para o administrador</div></div>
     <div class="cx-faixa"><div><span>Operador</span><b>${esc(S.cx.operadorNome || S.membro?.nome || '')}</b></div><div><span>Loja</span><b>${esc(S.loja?.nome || S.cx.lojaNome || '')}</b></div><div><span>Aberto em</span><b>${fmtData(S.cx.abertoEm)}</b></div><div><span>Tempo de turno</span><b>${duracao(Date.now() - S.cx.abertoEm)}</b></div><div><span>Vendas recebidas</span><b>${nVendas}</b></div>${cego ? '' : `<div><span>Recebido</span><b>${brl(r.totais.recebido)}</b></div>`}</div>
     <div class="card cx-pend">${pend.map(([ok, t]) => `<div class="${ok ? 'ok' : 'alerta'}"><i>${ok ? '✓' : '!'}</i>${t}</div>`).join('')}</div>

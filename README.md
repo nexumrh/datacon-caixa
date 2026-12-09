@@ -14,8 +14,9 @@ Publicado grátis no GitHub Pages: **https://nexumrh.github.io/datacon-caixa/**
 | Lançar produtos (F2) | PDV: leitor de código de barras, IMEI ou etiqueta; `3*código` para várias unidades; desconto por item e geral (R$ ou %); cliente pelo CPF com cadastro rápido e CEP automático; vendas suspensas; cupom guardado se a página fechar |
 | Finalizar (F8) | Registra a venda e confirma cada pagamento (dinheiro com troco, PIX, débito, crédito parcelado, financiamento), dividido em várias formas; NFC-e automática quando a empresa tem a nota fiscal ligada; comprovante 80 mm / 58 mm / A4 |
 | Receber vendas (F9) | Fila ao vivo das vendas dos vendedores aguardando pagamento; vendas com desconto aguardando autorização |
-| Estornos | Devoluções e cancelamentos autorizados, pagos pelo caixa com comprovante impresso |
-| Consulta de preço (F3) | Preço, situação e saldo por loja de qualquer item |
+| Consulta de preço (F3) | Preço, situação e saldo por loja de qualquer item, em cartões; Enter procura em todas as lojas |
+
+Cancelamentos de ordens (abertas ou pagas) são feitos só pelo SOLUTION: o estorno sai em dinheiro do caixa aberto da loja, sozinho (ou na próxima abertura). Ordem sem pagamento em 1 hora é cancelada automaticamente. A situação de uma ordem é consultada no chat (botão "Consultar ordem").
 | Resumo do turno | Esperado por forma, recebido por forma e por hora, ticket médio, leitura X |
 | Sangria e suprimento (F10) | Com contagem por cédulas e comprovante em duas vias |
 | Vendas do caixa | Reimpressão do comprovante, emissão e consulta da NFC-e |
