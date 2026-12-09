@@ -686,6 +686,18 @@ function telaEntrada(msg = '') {
     } catch (er) { if ($('#eMsg')) { msgE(er.message); b.disabled = false; b.innerHTML = txt; } else telaEntrada(er.message); }
   };
 }
+/** Reset do sistema feito pelo SOLUTION: sessão anterior ao reset limpa o que ficou guardado neste computador e volta para a entrada. */
+async function resetPeloSuporte(m) {
+  const r = Number(m?.resetSistemaEm) || 0; if (!r || !auth.currentUser) return;
+  try {
+    const t = await auth.currentUser.getIdTokenResult(); if (new Date(t.authTime).getTime() >= r) return;
+    const emp = localStorage.getItem(CHAVE_EMP), loja = localStorage.getItem(CHAVE_LOJA);
+    localStorage.clear(); sessionStorage.clear();
+    if (emp) localStorage.setItem(CHAVE_EMP, emp); if (loja) localStorage.setItem(CHAVE_LOJA, loja); // a empresa e a loja deste caixa continuam
+    try { const ks = await caches.keys(); await Promise.all(ks.map((k) => caches.delete(k))); } catch { /* sem cache */ }
+    await signOut(auth).catch(() => null); location.reload();
+  } catch { /* segue */ }
+}
 async function aposLogin() {
   const t = await auth.currentUser.getIdTokenResult();
   if (t.claims.plat) {
@@ -753,7 +765,7 @@ async function iniciar(l) {
   const uid = auth.currentUser.uid;
   await new Promise((res) => {
     let a = false, b = false; const pronto = () => a && b && res();
-    S.subsBase.push(onSnapshot(doc(db, 'tenants', S.tid, 'membros', uid), (s) => { S.membro = s.exists() ? s.data() : null; a = true; pronto(); if (S.pronto) verificarAcesso(); }, () => { S.membro = null; a = true; pronto(); }));
+    S.subsBase.push(onSnapshot(doc(db, 'tenants', S.tid, 'membros', uid), (s) => { S.membro = s.exists() ? s.data() : null; resetPeloSuporte(S.membro); a = true; pronto(); if (S.pronto) verificarAcesso(); }, () => { S.membro = null; a = true; pronto(); }));
     S.subsBase.push(onSnapshot(doc(db, 'tenants', S.tid), (s) => { S.empresa = s.exists() ? s.data() : null; b = true; pronto(); if (S.pronto) verificarAcesso(); }, () => { S.empresa = null; b = true; pronto(); }));
   });
   if (!verificarAcesso()) return;
