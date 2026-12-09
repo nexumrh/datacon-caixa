@@ -702,11 +702,11 @@ async function aposLogin() {
   const t = await auth.currentUser.getIdTokenResult();
   if (t.claims.plat) {
     // Admin Master: o caixa de teste abre na Empresa de teste dele (perfil Caixa); empresas clientes continuam fechadas
-    if (t.claims.exige2fa && Number(t.claims.mfa) !== Number(t.claims.auth_time)) { E.etapa = 'codigo'; telaEntrada(); return; }
+    if (t.claims.exige2fa && Number(t.claims.mfa) !== Number(t.claims.auth_time) && !(Array.isArray(t.claims.mfas) && t.claims.mfas.map(Number).includes(Number(t.claims.auth_time)))) { E.etapa = 'codigo'; telaEntrada(); return; }
     try { await api('entrarEmpresaTeste', { papel: 'CAIXA' }); await auth.currentUser.getIdToken(true); }
     catch (er) { await signOut(auth); E.etapa = 'senha'; telaEntrada(er.message || 'Não foi possível abrir a Empresa de teste.'); return; }
   }
-  if (t.claims.exige2fa && Number(t.claims.mfa) !== Number(t.claims.auth_time)) { E.etapa = 'codigo'; telaEntrada(); return; }
+  if (t.claims.exige2fa && Number(t.claims.mfa) !== Number(t.claims.auth_time) && !(Array.isArray(t.claims.mfas) && t.claims.mfas.map(Number).includes(Number(t.claims.auth_time)))) { E.etapa = 'codigo'; telaEntrada(); return; }
   const r = await api('minhasLojas');
   if (!r.lojas.length) { await signOut(auth); E.etapa = 'senha'; telaEntrada('Você não tem loja ativa liberada. Fale com o administrador da empresa.'); return; }
   const lem = lerLS(CHAVE_LOJA, null), achada = lem && r.lojas.find((l) => l.tenantId === lem.tenantId && l.lojaId === lem.lojaId);
