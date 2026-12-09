@@ -2282,7 +2282,7 @@ function montarChat() {
   b.onclick = () => { CH.aberto = !CH.aberto; if (CH.aberto && !CH.id) { const a = CH.lista.find((c) => c.status !== 'CONCLUIDO'); if (a) abrirCh(a.id); } pintaChat(); $('.chb')?.classList.remove('novo'); };
   document.body.append(b);
   CH.offL?.(); CH.offL = onSnapshot(query(collection(db, 'suporteChamados'), where('tid', '==', S.tid), where('uid', '==', auth.currentUser.uid), orderBy('atualizadoEm', 'desc'), limit(20)),
-    (q) => { CH.lista = q.docs.map((d) => ({ id: d.id, ...d.data() })); $('.chb')?.classList.toggle('novo', CH.lista.some((c) => c.naoLidoUsuario) && !CH.aberto); if (CH.aberto && CH.id === 'lista') pintaChat(); }, () => null);
+    (q) => { const teste = S.membro?.origem === 'ADMIN_MASTER_TESTE'; CH.lista = q.docs.map((d) => ({ id: d.id, ...d.data() })).filter((c) => !teste || !c.papel || c.papel === S.membro?.papel); $('.chb')?.classList.toggle('novo', CH.lista.some((c) => c.naoLidoUsuario) && !CH.aberto); if (CH.aberto && CH.id === 'lista') pintaChat(); }, () => null);
 }
 function abrirCh(id) { CH.id = id; CH.offD?.(); CH.offD = onSnapshot(doc(db, 'suporteChamados', id), (d) => { CH.doc = d.exists() ? { id: d.id, ...d.data() } : null; if (CH.aberto && CH.doc?.naoLidoUsuario) api('atualizarChamado', { id }).catch(() => null); pintaChat(); }); api('atualizarChamado', { id }).catch(() => null); }
 // as respostas da equipe chegam ao vivo pelo Firestore (onSnapshot); ao abrir o chat elas ficam lidas
