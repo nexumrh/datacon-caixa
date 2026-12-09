@@ -581,7 +581,6 @@ function telaCaixaEntrada(msg = '') {
       <div class="en-msg" id="eMsg" role="alert"></div>
       <button class="en-entrar" type="submit" id="cxBtn">ENTRAR ${SVG_CX}<path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
       <div class="en-links"><button type="button" id="cxCompleto">Entrar com login completo</button>${emp ? '<button type="button" id="cxTrocaEmp">Trocar a empresa</button>' : ''}</div>
-      <div class="en-links" style="justify-content:center"><button type="button" id="cxTeste">Caixa de teste (Admin Master)</button></div>
       <div class="en-seguro"><span></span>${SVG_CX}<path d="M12 3 4 6v6c0 5 3.5 8.5 8 9 4.5-.5 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg> Acesso seguro<span></span></div>
       <div class="en-ver" id="cxEmp">v${VERSAO}${AMBIENTE ? ' · ' + esc(AMBIENTE) : ''}</div>
     </form></div>
@@ -592,7 +591,8 @@ function telaCaixaEntrada(msg = '') {
   cpf.oninput = () => { const v = cpf.value; cpf.value = /^m/i.test(v.trim()) ? 'M' + soDig(v).slice(0, 8) : soDig(v).length <= 8 ? soDig(v) : mascaraCpf(v); };
   $('#cxVer').onclick = () => { const x = $('#cxSenha'); x.type = x.type === 'password' ? 'text' : 'password'; };
   $('#cxCompleto').onclick = () => { E.completo = true; E.teste = false; E.etapa = 'senha'; telaEntrada(); };
-  $('#cxTeste').onclick = () => { E.completo = true; E.teste = true; E.etapa = 'senha'; telaEntrada(); };
+  // caixa de teste do Admin Master: só pelo endereço com ?teste (não aparece para as lojas)
+  if (new URLSearchParams(location.search).has('teste') && !E.testeVisto) { E.testeVisto = true; E.completo = true; E.teste = true; E.etapa = 'senha'; telaEntrada(); return; }
   if ($('#cxTrocaEmp')) $('#cxTrocaEmp').onclick = () => { localStorage.removeItem(CHAVE_EMP); localStorage.removeItem(CHAVE_LOJA); telaCaixaEntrada(); };
   let tid = emp?.tenantId || '';
   const carregarLojas = (q) => api('lojasDoCaixa', q).then((r) => {
