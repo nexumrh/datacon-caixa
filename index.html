@@ -286,6 +286,7 @@ details summary{color:var(--pri)}
 .ab-resumo{border-top:4px solid var(--ok)}.ab-kv{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:6px 0;border-bottom:1px dashed var(--linha2)}.ab-kv span{color:var(--mut)}
 .ab-total{display:flex;justify-content:space-between;align-items:baseline;padding:10px 0}.ab-total span{color:var(--mut);font-weight:600}.ab-total b{font-size:30px;font-weight:800;color:var(--ok);letter-spacing:-.02em}
 .ab-check{display:flex;flex-direction:column;gap:9px}.ab-check div{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;color:var(--mut)}.ab-check svg{color:var(--ok);flex:none;margin-top:2px}
+.ic8{display:inline-flex;width:1.1em;height:1.1em;vertical-align:-.18em;margin-right:.3em;flex:none}.ic8 svg{width:100%;height:100%}.ic8.ok{color:#15803D}.ic8.erro,.ic8.bad{color:#B91C1C}.ic8.alerta{color:#B45309}.ic8.ouro{color:#B8901A}.ic8.prata{color:#7C8796}.ic8.bronze{color:#A0612B}.ic8.vazio{color:#9AA3B2}
 </style>
 </head>
 <body>
@@ -294,6 +295,13 @@ details summary{color:var(--pri)}
 <div id="toasts"></div>
 <div id="impressao"></div>
 
+<script>
+
+/* fase 8: ícones no lugar dos emojis (traço, mesma cor do texto) */
+function ic8(n,c){ var P=ic8.P||(ic8.P={"voltar": "<path d=\"M19 20 9 12l10-8z\"/><path d=\"M5 19V5\"/>", "avancar": "<path d=\"m5 4 10 8-10 8z\"/><path d=\"M19 5v14\"/>", "pausar": "<path d=\"M8 5v14M16 5v14\"/>", "tocar": "<path d=\"M7 4v16l13-8z\"/>", "ok": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"m8 12 3 3 5-6\"/>", "erro": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"m15 9-6 6M9 9l6 6\"/>", "alerta": "<path d=\"M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z\"/><path d=\"M12 9v4M12 17h.01\"/>", "vazio": "<rect x=\"4\" y=\"4\" width=\"16\" height=\"16\" rx=\"3\"/>", "ponto": "<circle cx=\"12\" cy=\"12\" r=\"5\" fill=\"currentColor\" stroke=\"none\"/>", "medalha": "<circle cx=\"12\" cy=\"15\" r=\"6\"/><path d=\"M8.2 10.4 5 3h4l3 6 3-6h4l-3.2 7.4\"/>", "camera": "<path d=\"M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z\"/><circle cx=\"12\" cy=\"13\" r=\"3.5\"/>", "celular": "<rect x=\"7\" y=\"2\" width=\"10\" height=\"20\" rx=\"2\"/><path d=\"M11 18h2\"/>", "dinheiro": "<rect x=\"2\" y=\"6\" width=\"20\" height=\"12\" rx=\"2\"/><circle cx=\"12\" cy=\"12\" r=\"2.5\"/><path d=\"M6 12h.01M18 12h.01\"/>", "dica": "<path d=\"M9 18h6M10 21h4\"/><path d=\"M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z\"/>", "megafone": "<path d=\"M3 11v2a1 1 0 0 0 1 1h3l6 4V6L7 10H4a1 1 0 0 0-1 1z\"/><path d=\"M16 9a4 4 0 0 1 0 6\"/>", "mapa": "<path d=\"M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z\"/><circle cx=\"12\" cy=\"10\" r=\"2.5\"/>", "som": "<path d=\"M11 5 6 9H3v6h3l5 4z\"/><path d=\"M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13\"/>", "mudo": "<path d=\"M11 5 6 9H3v6h3l5 4z\"/><path d=\"m22 9-6 6M16 9l6 6\"/>", "olho": "<path d=\"M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>", "robo": "<rect x=\"4\" y=\"8\" width=\"16\" height=\"12\" rx=\"2\"/><path d=\"M12 4v4M9 13h.01M15 13h.01M9 17h6\"/>", "trofeu": "<path d=\"M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z\"/><path d=\"M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3\"/>", "escudo": "<path d=\"M12 3 5 6v6c0 4.4 3 7.6 7 9 4-1.4 7-4.6 7-9V6z\"/>", "fone": "<path d=\"M4 14v-2a8 8 0 0 1 16 0v2\"/><rect x=\"3\" y=\"14\" width=\"4\" height=\"6\" rx=\"1.5\"/><rect x=\"17\" y=\"14\" width=\"4\" height=\"6\" rx=\"1.5\"/>", "sinal": "<path d=\"M4 20v-3M9 20v-7M14 20V9M19 20V4\"/>", "estrela": "<path d=\"m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2-5.5-2.9-5.5 2.9 1-6.2L3 9.6l6.2-.9z\"/>", "alvo": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><circle cx=\"12\" cy=\"12\" r=\"5\"/><circle cx=\"12\" cy=\"12\" r=\"1\"/>", "mundo": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18\"/>", "cartao": "<rect x=\"2\" y=\"5\" width=\"20\" height=\"14\" rx=\"2\"/><path d=\"M2 10h20M6 15h4\"/>", "editar": "<path d=\"M4 20h4L19 9l-4-4L4 16z\"/><path d=\"m13.5 6.5 4 4\"/>", "chat": "<path d=\"M4 5h16v11H9l-5 4z\"/>", "grafico": "<path d=\"M4 20V10M10 20V4M16 20v-7M2 20h20\"/>", "cadeado": "<rect x=\"5\" y=\"11\" width=\"14\" height=\"10\" rx=\"2\"/><path d=\"M8 11V7a4 4 0 0 1 8 0v4\"/>", "recibo": "<path d=\"M6 3h12v18l-3-2-3 2-3-2-3 2z\"/><path d=\"M9 8h6M9 12h6\"/>", "documento": "<path d=\"M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z\"/><path d=\"M14 3v6h6\"/>", "acordo": "<path d=\"m11 17 2 2a1.4 1.4 0 0 0 2-2\"/><path d=\"m14 14 2.5 2.5a1.4 1.4 0 0 0 2-2L15 11l-3 1-3-3 4-4 7 7\"/><path d=\"M3 9l5-5 4 4\"/><path d=\"m7 13 4 4\"/>", "casa": "<path d=\"M3 11 12 4l9 7\"/><path d=\"M5 10v10h14V10\"/>", "email": "<rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2\"/><path d=\"m3 7 9 6 9-6\"/>", "relogio": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3 2\"/>", "video": "<rect x=\"3\" y=\"6\" width=\"13\" height=\"12\" rx=\"2\"/><path d=\"m16 10 5-3v10l-5-3z\"/>", "raio": "<path d=\"M13 2 4 14h7l-1 8 9-12h-7z\"/>", "lua": "<path d=\"M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z\"/>", "baixar": "<path d=\"M12 4v11M7 10l5 5 5-5M5 20h14\"/>", "clipe": "<path d=\"m21 11-8.5 8.5a5 5 0 0 1-7-7L14 4a3.3 3.3 0 0 1 4.7 4.7L10.2 17a1.7 1.7 0 0 1-2.4-2.4L15.5 7\"/>", "bloqueio": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M5.6 5.6l12.8 12.8\"/>", "apagar": "<path d=\"M21 5H9l-6 7 6 7h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1z\"/><path d=\"m16 9-5 6M11 9l5 6\"/>", "info": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 11v6M12 7.5h.01\"/>", "ferramenta": "<path d=\"M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.8-.7-.7-2.8z\"/>"});
+  var p=String(n).split(' '), k=p.shift(), cl=p.join(' ');
+  return '<span class="ic8'+(cl?' '+cl:'')+(c?' '+c:'')+'" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(P[k]||P.ponto)+'</svg></span>'; }
+</script>
 <script type="module">
 /* ============================================================================================
    CONFIGURAÇÃO (a mesma do sistema principal; a configuração web do Firebase é pública por natureza,
@@ -398,7 +406,7 @@ const LOGO = MARCA();
 /* ============================================================================================
    REGRAS ESPELHADAS DO NÚCLEO (o servidor confere tudo de novo; aqui só guiam a tela)
    ============================================================================================ */
-const FORMAS = { DINHEIRO: 'Dinheiro', PIX: 'PIX', DEBITO: 'Cartão de débito', CREDITO: 'Cartão de crédito', FINANCIAMENTO: 'Financeira', CREDITO_TROCA: 'Crédito de troca' };
+const FORMAS = { DINHEIRO: 'Dinheiro', PIX: 'PIX', DEBITO: 'Cartão de débito', CREDITO: 'Cartão de crédito', FINANCIAMENTO: 'Financeira', CREDITO_TROCA: 'Crédito de troca', CASHBACK: 'Cashback' };
 const NOME_FORMA = { ...FORMAS, ESTORNO_CARTAO: 'Estorno no cartão' };
 const FORMAS_REC = ['DINHEIRO', 'PIX', 'DEBITO', 'CREDITO', 'FINANCIAMENTO'];
 const FORMAS_CAIXA = ['DINHEIRO', 'PIX', 'DEBITO', 'CREDITO', 'FINANCIAMENTO'];
@@ -2345,7 +2353,7 @@ function ouvirAvisos() {
     if (pops.length) mostrarAvisoImagem(pops[0]);
     let el = $('#dcAvisos'); if (!l.length) { el?.remove(); return; }
     if (!el) { el = document.createElement('div'); el.id = 'dcAvisos'; document.body.prepend(el); }
-    const cor = { INFO: ['#EFF6FF', '#1E3A8A', 'ℹ️'], NOVIDADE: ['#F5F3FF', '#5B21B6', '✨'], ALERTA: ['#FFFBEB', '#78350F', '⚠️'], MANUTENCAO: ['#FEF2F2', '#7F1D1D', '🛠️'] };
+    const cor = { INFO: ['#EFF6FF', '#1E3A8A', ic8('info')], NOVIDADE: ['#F5F3FF', '#5B21B6', ic8('estrela')], ALERTA: ['#FFFBEB', '#78350F', ic8('alerta')], MANUTENCAO: ['#FEF2F2', '#7F1D1D', ic8('ferramenta')] };
     el.innerHTML = l.map((a) => { const [bg, c, ic] = cor[a.tipo] || cor.INFO; return `<div style="background:${bg};color:${c};display:flex;gap:10px;align-items:center;padding:7px 14px;font-size:13.5px;border-bottom:1px solid ${c}22"><span>${ic}</span><span style="flex:1"><b>${esc(a.titulo)}</b>${a.texto ? ' · ' + esc(a.texto) : ''}</span>${a.tipo !== 'MANUTENCAO' ? `<button data-fav="${esc(a.id + (a.atualizadoEm || ''))}" style="border:0;background:none;cursor:pointer;color:inherit">✕</button>` : ''}</div>`; }).join('');
     $$('[data-fav]', el).forEach((b) => (b.onclick = () => { gravarLS('dc.avisosFechadosCaixa', [...fech, b.dataset.fav].slice(-50).join(',')); b.parentElement.remove(); }));
   }, () => null);
@@ -2829,7 +2837,7 @@ async function cobrarIntegrado(p, valor, st, passos, pinta) {
 const tempoDesde = (ms, curto = false) => { const m = Math.max(0, Math.round((Date.now() - Number(ms || Date.now())) / 6e4)); return m < 1 ? (curto ? 'agora' : 'agora mesmo') : m < 60 ? `${curto ? '' : 'há '}${m} min` : m < 1440 ? `${curto ? '' : 'há '}${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}` : `${curto ? '' : 'há '}${Math.floor(m / 1440)} d`; };
 const duracao = (ms) => { const m = Math.max(0, Math.round(ms / 6e4)); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')} min`; };
 const iniciais = (n) => String(n || '?').replace(/[^\p{L}\s]/gu, ' ').split(/\s+/).filter(Boolean).slice(0, 2).map((x) => x[0]).join('').toUpperCase() || '?';
-const IC_FORMA = { DINHEIRO: 'dinheiro', PIX: 'pix', DEBITO: 'cartao', CREDITO: 'cartao', FINANCIAMENTO: 'doc', ESTORNO_CARTAO: 'cartao' };
+const IC_FORMA = { DINHEIRO: 'dinheiro', PIX: 'pix', DEBITO: 'cartao', CREDITO: 'cartao', FINANCIAMENTO: 'doc', ESTORNO_CARTAO: 'cartao', CASHBACK: 'receber' };
 /** Resumo da venda ao lado do pagamento: cliente, itens, total, já pago e o que falta. */
 function resumoPagHtml(venda, restante) {
   const itens = venda.itens || [];
@@ -2847,10 +2855,10 @@ function viaComprovante(titulo, linhas, valor, assinaturas, via) {
 }
 const duasVias = (f) => `${f('1ª via · caixa')}<div style="page-break-after:always;height:12px"></div>${f('2ª via · cliente/conferência')}`;
 
-function linhaPagHtml(p, i, total) {
+function linhaPagHtml(p, i, total, formas = FORMAS_REC) {
   const pm = parcelasMax();
   return `<div class="pagrow" data-p="${i}"><div class="linha" style="flex-wrap:nowrap">
-    <select class="inp" data-f="forma" style="flex:1.3">${FORMAS_REC.map((f) => `<option value="${f}" ${p.forma === f ? 'selected' : ''}>${FORMAS[f]}</option>`).join('')}</select>
+    <select class="inp" data-f="forma" style="flex:1.3">${formas.map((f) => `<option value="${f}" ${p.forma === f ? 'selected' : ''}>${FORMAS[f]}</option>`).join('')}</select>
     <input class="inp num" data-f="valor" style="flex:1" inputmode="decimal" placeholder="Valor" value="${esc(p.valor)}">
     ${total > 1 ? `<button class="btn sec ic" data-rm="${i}" title="Remover forma">${ic('x', 14)}</button>` : ''}</div>
     ${p.forma === 'DINHEIRO' ? `<div class="linha" style="flex-wrap:nowrap"><label class="campo" style="flex:1">Valor entregue pelo cliente<input class="inp num" data-f="recebido" inputmode="decimal" value="${esc(p.recebido)}" placeholder="igual ao valor"></label><div style="flex:1;text-align:right"><span class="peq mut">Troco</span><div class="troco" data-troco>${brl(0)}</div></div></div>` : ''}
@@ -2858,13 +2866,15 @@ function linhaPagHtml(p, i, total) {
     ${integrada(p.forma) ? `<label class="linha peq" style="gap:6px;color:var(--ok)"><input type="checkbox" data-f="manual" ${p.manual ? 'checked' : ''} style="accent-color:#64748B"> ${S.integ.provedor === 'TEF' ? 'O valor vai para o pinpad ao confirmar.' : 'O valor vai sozinho para a maquininha da loja ao confirmar.'} <span class="mut">(marque para receber na maquininha comum)</span></label>` : ''}
     ${p.forma === 'DEBITO' && !integrada(p.forma) ? '<div class="peq mut">Passe o cartão na maquininha.</div>' : ''}
     ${p.forma === 'PIX' && !integrada(p.forma) ? '<div class="peq mut">O cliente paga o PIX na maquininha.</div>' : ''}
+    ${p.forma === 'CASHBACK' ? '<div class="peq mut">Sai do saldo de cashback do cliente. Não entra dinheiro na gaveta.</div>' : ''}
     ${p.forma === 'FINANCIAMENTO' ? `<div class="grade g3"><label class="campo" style="grid-column:span 2">Nome da financeira<input class="inp" data-f="parceiro" list="dc-financeiras" placeholder="Escolha ou digite" value="${esc(p.parceiro)}"></label><label class="campo">Parcelas<input class="inp num" data-f="parcelas" inputmode="numeric" value="${esc(p.parcelas)}"></label></div>` : ''}
     <div class="peq" data-erro style="color:var(--erro)"></div></div>`;
 }
 const pagVazio = (forma = 'DINHEIRO', valor = '') => ({ forma, valor, recebido: '', parcelas: 1, nsu: '', autorizacao: '', bandeira: '', txid: '', parceiro: '', contrato: '' });
-function errosPag(p, exigirComprovante) {
+function errosPag(p, exigirComprovante, cash = 0) {
   const v = r2(num(p.valor)), n = Math.floor(Number(p.parcelas) || 1);
   if (!(v > 0)) return 'Informe o valor.';
+  if (p.forma === 'CASHBACK' && v > r2(cash) + 0.009) return `O cashback disponível do cliente é ${brl(cash)}.`;
   if (p.forma === 'DINHEIRO' && p.recebido !== '' && r2(num(p.recebido)) < v) return 'O valor entregue é menor que o valor desta forma.';
   if (p.forma === 'CREDITO' && (n < 1 || n > parcelasMax())) return `Parcelamento no cartão até ${parcelasMax()}x.`;
   if (p.forma === 'FINANCIAMENTO' && (n < 1 || n > 48)) return 'Parcelas do financiamento: 1 a 48.';
@@ -2880,10 +2890,11 @@ function fluxoPagamento({ modo, venda, criar }) {
   const restante = r2(venda.restante);
   const prev = (venda.previstos || []).filter((p) => p.forma !== 'CREDITO_TROCA');
   let pags = prev.length && Math.abs(r2(prev.reduce((s, p) => s + p.valor, 0)) - restante) < 0.01 ? prev.map((p) => ({ ...pagVazio(p.forma, r2(p.valor).toFixed(2).replace('.', ',')), parcelas: p.parcelas || 1, parceiro: p.parceiro || '' })) : [pagVazio('DINHEIRO', restante.toFixed(2).replace('.', ','))];
-  const st = { vendaId: venda.id || null, protocolo: venda.protocolo || null, idemVenda: novaChave(), feitos: [], rodando: false, soRegistrar: false };
+  const st = { vendaId: venda.id || null, protocolo: venda.protocolo || null, idemVenda: novaChave(), feitos: [], rodando: false, soRegistrar: false, cash: 0 };
   const ctl = modal({ titulo: modo === 'novo' ? 'Finalizar venda' : `Receber ${esc(venda.protocolo)}`, classe: 'largo',
     corpo: `<div class="cx-pag">${resumoPagHtml(venda, restante)}<div class="col">
       ${prev.length ? `<div class="aviso info peq">Combinado na venda: ${prev.map((p) => `${esc(NOME_FORMA[p.forma])} ${brl(p.valor)}${p.parcelas > 1 ? ` em ${p.parcelas}x` : ''}`).join(' + ')}</div>` : ''}
+      <div id="pgCash"></div>
       <span class="cx-rot">Forma de pagamento</span>
       <div class="cx-formas">${FORMAS_REC.map((f, i) => `<button type="button" class="cx-forma" data-rap="${f}"><span class="tecla">${i + 1}</span>${ic(IC_FORMA[f], 22)}<b>${{ DEBITO: 'Débito', CREDITO: 'Crédito' }[f] || FORMAS[f]}</b></button>`).join('')}</div>
       <div id="pgLinhas" class="col"></div>
@@ -2895,7 +2906,7 @@ function fluxoPagamento({ modo, venda, criar }) {
     rodape: '<button class="btn sec" id="pgVoltar">Voltar</button><button class="btn lg verde" id="pgOk">Confirmar recebimento</button>',
     aoAbrir: (el, c) => {
       const pinta = () => {
-        $('#pgLinhas', el).innerHTML = pags.map((p, i) => linhaPagHtml(p, i, pags.length)).join('');
+        $('#pgLinhas', el).innerHTML = pags.map((p, i) => linhaPagHtml(p, i, pags.length, st.cash > 0 ? [...FORMAS_REC, 'CASHBACK'] : FORMAS_REC)).join('');
         $$('[data-p]', el).forEach((row) => {
           const i = Number(row.dataset.p);
           $$('[data-f]', row).forEach((inp) => {
@@ -2912,11 +2923,11 @@ function fluxoPagamento({ modo, venda, criar }) {
         $('#pgFalta', el).innerHTML = Math.abs(falta) < 0.01 ? '<span style="color:var(--ok);font-weight:600">Valores conferem com o total</span>' : falta > 0 ? `<span style="color:var(--alerta);font-weight:600">Falta distribuir ${brl(falta)}</span>` : `<span style="color:var(--erro);font-weight:600">Passou ${brl(-falta)} do total</span>`;
         let ok = Math.abs(falta) < 0.01;
         $$('[data-p]', el).forEach((row) => {
-          const p = pags[Number(row.dataset.p)], e = st.feitos[Number(row.dataset.p)] ? '' : errosPag(p, !st.soRegistrar);
+          const p = pags[Number(row.dataset.p)], e = st.feitos[Number(row.dataset.p)] ? '' : errosPag(p, !st.soRegistrar, st.cash);
           if (!st.feitos[Number(row.dataset.p)]) $('[data-erro]', row).textContent = e; if (e) ok = false;
           const tr = $('[data-troco]', row); if (tr) tr.textContent = brl(Math.max(0, r2(num(p.recebido || p.valor) - num(p.valor))));
         });
-        if (pags.filter((p) => p.forma === 'DINHEIRO').length > 1) ok = false;
+        if (pags.filter((p) => p.forma === 'DINHEIRO').length > 1 || pags.filter((p) => p.forma === 'CASHBACK').length > 1) ok = false;
         $('#pgOk', el).disabled = !ok || st.rodando;
         return ok;
       };
@@ -2929,6 +2940,15 @@ function fluxoPagamento({ modo, venda, criar }) {
         if (/^[1-5]$/.test(e.key) && !e.target.closest('input')) { e.preventDefault(); $$('[data-rap]', el)[Number(e.key) - 1].click(); }
       });
       $('#pgOk', el).onclick = () => executar(el, c);
+      // cashback (novidade 19): saldo do cliente lido do cadastro; o aviso e o botão só aparecem com saldo que ainda vale
+      const usarCash = () => { if (st.rodando || st.feitos.some(Boolean) || !(st.cash > 0)) return; const v = r2(Math.min(st.cash, restante)), resto = r2(restante - v); pags = [pagVazio('CASHBACK', v.toFixed(2).replace('.', ','))].concat(resto > 0 ? [pagVazio('DINHEIRO', resto.toFixed(2).replace('.', ','))] : []); pinta(); };
+      if (venda.clienteId) getDoc(doc(db, 'tenants', S.tid, 'clientes', venda.clienteId)).then((d) => {
+        const x = d.exists() ? d.data() : null, sal = x ? r2(Number(x.fidelidadeSaldo) || 0) : 0;
+        st.cash = sal > 0 && (Number(x.fidelidadeExpiraEm) || 0) > Date.now() ? sal : 0;
+        if (!(st.cash > 0) || st.rodando) return;
+        $('#pgCash', el).innerHTML = `<div class="aviso info peq linha entre"><span>Cliente com cashback de <b>${brl(st.cash)}</b> para usar nesta compra.</span><button type="button" class="btn sec sm" id="pgUsarCash">${ic('receber', 14)} Usar cashback</button></div>`;
+        $('#pgUsarCash', el).onclick = usarCash; pinta();
+      }).catch(() => {});
       pinta();
       setTimeout(() => ($('[data-f=recebido]', el) || $('[data-f=valor]', el))?.focus(), 40);
     } });
@@ -3026,7 +3046,7 @@ function finalizar() {
   const t = calcPdv(); if (!(t.total > 0)) return toast('Total da venda inválido.', true);
   const itens = itensCalc(), descGeral = lerDesconto(S.descGeral, t.subtotal);
   const snap = { carrinho: S.carrinho.slice(), cliente: S.cliente };
-  const f = fluxoPagamento({ modo: 'novo', venda: { total: t.total, restante: t.total, subtotal: t.subtotal, desconto: t.descontoTotal, itens, clienteNome: S.cliente.nome, clienteCpf: S.cliente.cpfMasc || '', resumo: `${itens.length} item(ns)${t.descontoTotal ? ` · desconto ${brl(t.descontoTotal)}` : ''}` },
+  const f = fluxoPagamento({ modo: 'novo', venda: { total: t.total, restante: t.total, subtotal: t.subtotal, desconto: t.descontoTotal, itens, clienteId: S.cliente?.id || null, clienteNome: S.cliente.nome, clienteCpf: S.cliente.cpfMasc || '', resumo: `${itens.length} item(ns)${t.descontoTotal ? ` · desconto ${brl(t.descontoTotal)}` : ''}` },
     criar: (plano, idem) => api('criarVenda', { tipo: 'VENDA', lojaId: S.loja.id, clienteId: snap.cliente.id, itens: snap.carrinho.map((c, n) => ({ itemTipo: c.itemTipo, itemId: c.itemId, qtd: c.qtd, desconto: itens[n].desconto })), descontoGeral: descGeral, pagamentos: plano, obs: `Lançada no DATACON CAIXA ${S.cx.codigo}`, _idem: idem }) });
   // depois de registrada no servidor, o cupom sai da tela mesmo que o pagamento falhe (a venda está na fila)
   f.aoRegistrar = () => { const sid = S.suspensaId; limparCupom(); if (sid) gravarLS(chaveSusp(), lerLS(chaveSusp(), []).filter((x) => x.id !== sid)); };
@@ -3074,7 +3094,7 @@ function telaReceber(c) {
 function receberVenda(v) {
   if (!v) return;
   if (!pode('caixa.receber')) return toast('O seu perfil não recebe pagamentos.', true);
-  fluxoPagamento({ modo: 'fila', venda: { id: v.id, protocolo: v.protocolo, total: v.total, pago: v.valorPago, restante: r2(v.total - v.valorPago), clienteNome: v.clienteNome, clienteCpf: v.clienteCpfMasc, vendedorNome: v.vendedorNome, itens: v.itens || [], subtotal: v.subtotal, desconto: v.descontoTotal, resumo: (v.itens || []).map((i) => i.descricao).join(', ').slice(0, 80), previstos: v.valorPago ? [] : v.pagamentosPrevistos } });
+  fluxoPagamento({ modo: 'fila', venda: { id: v.id, protocolo: v.protocolo, total: v.total, pago: v.valorPago, restante: r2(v.total - v.valorPago), clienteId: v.clienteId || null, clienteNome: v.clienteNome, clienteCpf: v.clienteCpfMasc, vendedorNome: v.vendedorNome, itens: v.itens || [], subtotal: v.subtotal, desconto: v.descontoTotal, resumo: (v.itens || []).map((i) => i.descricao).join(', ').slice(0, 80), previstos: v.valorPago ? [] : v.pagamentosPrevistos } });
 }
 function detalheVenda(v) {
   if (!v) return;
@@ -3773,7 +3793,7 @@ function ouvirOrdensCanceladas() {
     const vistos = (lerLS('dc.cancelVistos', '') || '').split(','), novos = q.docs.map((d) => ({ id: d.id, ...d.data() })).filter((n) => n.em > Date.now() - 2 * 864e5 && !vistos.includes(n.id)).sort((a, b) => a.em - b.em);
     if (!novos.length || document.getElementById('dcCancel')) return;
     const n = novos[0], el = document.createElement('div'); el.id = 'dcCancel'; el.className = 'cx-pop';
-    el.innerHTML = `<div class="cx-pop-c" style="max-width:520px"><div class="linha" style="gap:12px;align-items:flex-start"><span style="font-size:34px">⛔</span><div><b style="font-size:18px">Ordem cancelada pelo DATACON</b><p style="margin:6px 0 0">${esc(n.texto)}</p><p class="peq mut" style="margin:6px 0 0">${fmtData(n.em)}</p></div></div><div class="linha fim" style="padding-top:12px"><button class="btn" id="dcCancelOk">Entendi</button></div></div>`;
+    el.innerHTML = `<div class="cx-pop-c" style="max-width:520px"><div class="linha" style="gap:12px;align-items:flex-start"><span style="font-size:34px">${ic8('bloqueio')}</span><div><b style="font-size:18px">Ordem cancelada pelo DATACON</b><p style="margin:6px 0 0">${esc(n.texto)}</p><p class="peq mut" style="margin:6px 0 0">${fmtData(n.em)}</p></div></div><div class="linha fim" style="padding-top:12px"><button class="btn" id="dcCancelOk">Entendi</button></div></div>`;
     document.body.append(el); bip(true);
     $('#dcCancelOk').onclick = () => { gravarLS('dc.cancelVistos', [...vistos, n.id].slice(-80).join(',')); el.remove(); ouvirOrdensCanceladas(); };
   }, () => null);
@@ -4068,10 +4088,10 @@ function pintaChat() {
   const lista = CH.id === 'lista', c = CH.id && !lista ? CH.doc : null, msgs = c?.msgs || [], ult = msgs[msgs.length - 1];
   const corpo = lista ? `<div class="lst">${CH.lista.length ? CH.lista.map((x) => `<button data-ch="${x.id}"><b>Protocolo ${esc(x.protocolo)}</b><br><span class="peq mut">${fmtData(x.criadoEm)} · ${esc(x.assunto)} · ${CH_ST[x.status]}</span></button>`).join('') : '<p class="mut" style="text-align:center">Nenhum atendimento ainda.</p>'}<button class="ini" data-ini>Iniciar novo chat</button></div>`
     : !c ? `<div class="m bot"><div class="bb">Olá, ${esc((S.membro?.nome || '').split(' ')[0])}! Sou o assistente do DATACON. Ajudo com o caixa, recebimentos, estornos, acesso e o sistema. Se precisar, chamo um atendente.</div></div><button class="ini" data-ini>Iniciar chat</button>`
-    : msgs.map((m) => { const lado = m.de === 'user' ? 'user' : m.de === 'bot' ? 'bot' : 'atendente'; return `<div class="m ${lado}"><div class="bb">${lado === 'atendente' ? `<b style="display:block;font-size:12px;color:#9A5F0C">${esc(m.por || 'Suporte DATACON')}</b>` : ''}${m.arquivo && m.t === `Arquivo: ${m.arquivo.nome}` ? '' : esc(m.t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')}${m.arquivo ? `<button class="arq" data-arq="${esc(m.arquivo.id)}">📎 <span>${esc(m.arquivo.nome)}</span><small>${Math.max(1, Math.round(m.arquivo.tamanho / 1024))} KB · abrir</small></button>` : ''}</div></div>${m === ult && m.botoes && c.status === 'BOT' && !CH.ocup ? `<div class="ops">${m.botoes.map((x) => `<button data-op="${esc(x.id)}">${esc(x.t)}</button>`).join('')}</div>` : ''}`; }).join('')
+    : msgs.map((m) => { const lado = m.de === 'user' ? 'user' : m.de === 'bot' ? 'bot' : 'atendente'; return `<div class="m ${lado}"><div class="bb">${lado === 'atendente' ? `<b style="display:block;font-size:12px;color:#9A5F0C">${esc(m.por || 'Suporte DATACON')}</b>` : ''}${m.arquivo && m.t === `Arquivo: ${m.arquivo.nome}` ? '' : esc(m.t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')}${m.arquivo ? `<button class="arq" data-arq="${esc(m.arquivo.id)}">${ic8('clipe')}<span>${esc(m.arquivo.nome)}</span><small>${Math.max(1, Math.round(m.arquivo.tamanho / 1024))} KB · abrir</small></button>` : ''}</div></div>${m === ult && m.botoes && c.status === 'BOT' && !CH.ocup ? `<div class="ops">${m.botoes.map((x) => `<button data-op="${esc(x.id)}">${esc(x.t)}</button>`).join('')}</div>` : ''}`; }).join('')
       + (CH.ocup ? '<div class="dia">…</div>' : '') + (c.status === 'CONCLUIDO' ? `<div class="dia">Atendimento concluído.</div>${c.avaliacao ? `<div class="dia">Sua avaliação: ${'★'.repeat(c.avaliacao.nota)}</div>` : `<div class="dia">Como você avalia este atendimento?</div><div class="ops" style="justify-content:center">${[1, 2, 3, 4, 5].map((n) => `<button data-nota="${n}">${'★'.repeat(n)}</button>`).join('')}</div>`}<button class="ini" data-ini>Iniciar novo chat</button>` : '');
   p.innerHTML = `<div class="h"><b>Atendimento DATACON<small>${lista ? 'Meus atendimentos' : c ? `Protocolo ${esc(c.protocolo)} · ${CH_ST[c.status]}` : 'Tire suas dúvidas a qualquer hora'}</small></b><button data-lista title="Meus atendimentos">☰</button><button data-fechar title="Fechar">×</button></div>
-    <div class="c">${corpo}</div>${(() => { if (!c || c.status !== 'HUMANO') return ''; const u = msgs[msgs.length - 1], pz = Number(c.prazoRespostaMin) || 0; if (!pz || u?.de !== 'atendente' || u.auto) return ''; const r = Math.ceil((Number(u.em) + pz * 60000 - Date.now()) / 60000); return `<div class="anx" style="color:#9A3412;background:#FFF7ED">⏱ Responda ${r > 0 ? `em até ${r} min` : 'agora'} para manter o atendimento aberto.</div>`; })()}${CH.anexo ? `<div class="anx">📎 ${esc(CH.anexo.name)} <button data-tira title="Tirar o arquivo">✕</button></div>` : ''}<div class="in ${!c || c.status === 'CONCLUIDO' || CH.ocup ? 'off' : ''}"><input type="file" hidden accept=".pdf,.jpg,.jpeg,.png,.webp,.gif,.docx,.xlsx,.pptx,.zip,.txt,.csv,.xml,.log"><button class="clip" data-clip title="Anexar arquivo (até 5 MB)">📎</button><textarea rows="1" placeholder="Escreva uma mensagem..."></textarea><button data-env title="Enviar">➤</button></div><div class="peq mut" style="text-align:center;padding:4px 0 8px">Não escreva CPF nem telefone de clientes no chat.</div>`;
+    <div class="c">${corpo}</div>${(() => { if (!c || c.status !== 'HUMANO') return ''; const u = msgs[msgs.length - 1], pz = Number(c.prazoRespostaMin) || 0; if (!pz || u?.de !== 'atendente' || u.auto) return ''; const r = Math.ceil((Number(u.em) + pz * 60000 - Date.now()) / 60000); return `<div class="anx" style="color:#9A3412;background:#FFF7ED">${ic8('relogio')}Responda ${r > 0 ? `em até ${r} min` : 'agora'} para manter o atendimento aberto.</div>`; })()}${CH.anexo ? `<div class="anx">${ic8('clipe')}${esc(CH.anexo.name)} <button data-tira title="Tirar o arquivo">✕</button></div>` : ''}<div class="in ${!c || c.status === 'CONCLUIDO' || CH.ocup ? 'off' : ''}"><input type="file" hidden accept=".pdf,.jpg,.jpeg,.png,.webp,.gif,.docx,.xlsx,.pptx,.zip,.txt,.csv,.xml,.log"><button class="clip" data-clip title="Anexar arquivo (até 5 MB)">${ic8('clipe')}</button><textarea rows="1" placeholder="Escreva uma mensagem..."></textarea><button data-env title="Enviar">➤</button></div><div class="peq mut" style="text-align:center;padding:4px 0 8px">Não escreva CPF nem telefone de clientes no chat.</div>`;
   const cc = $('.c', p); cc.scrollTop = cc.scrollHeight;
   $('[data-fechar]', p).onclick = () => { CH.aberto = false; pintaChat(); };
   $('[data-lista]', p).onclick = () => { CH.id = 'lista'; pintaChat(); };
