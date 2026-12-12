@@ -20,6 +20,7 @@ Cancelamentos de ordens (abertas ou pagas) são feitos só pelo SOLUTION: o esto
 | Resumo do turno | Esperado por forma, recebido por forma e por hora, ticket médio, leitura X |
 | Sangria e suprimento (F10) | Com contagem por cédulas e comprovante em duas vias |
 | Vendas do caixa | Reimpressão do comprovante, emissão e consulta da NFC-e |
+| Notas fiscais | Notas da loja por período, com busca e filtros (autorizadas, a emitir, em processamento, canceladas); emitir a NFC-e de uma venda paga; ver detalhes, chave e XML; imprimir o DANFE NFC-e com QR Code (80 mm / 58 mm); atualizar a situação na SEFAZ; cancelar dentro do prazo (quem aprova devoluções); planilha e lista impressa |
 | Fechar caixa | Contagem por cédulas, conferência cega opcional, diferença justificada, relatório de fechamento |
 | Relatório de caixas | Por operador, loja e período; exporta planilha (CSV) e imprime |
 | Segurança | Bloqueio do caixa com senha (manual ou por inatividade), código do autenticador quando ativo |
