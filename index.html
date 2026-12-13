@@ -2370,6 +2370,7 @@ async function iniciar(l) {
     S.subsBase.push(onSnapshot(doc(db, 'tenants', S.tid), (s) => { S.empresa = s.exists() ? s.data() : null; b = true; pronto(); if (S.pronto) verificarAcesso(); }, () => { S.empresa = null; b = true; pronto(); }));
   });
   if (!verificarAcesso()) return;
+  if (await treinoPendente(l)) return;
   try { const r = await api('minhasLojas'); S.lojas = r.lojas.filter((x) => x.tenantId === S.tid); } catch { S.lojas = [{ lojaId: S.loja.id, nome: S.loja.nome, codigo: S.loja.codigo }]; }
   S.integ = { provedor: 'NENHUM' }; api('integracaoDoCaixa', { lojaId: S.loja.id }).then((r) => { S.integ = r || { provedor: 'NENHUM' }; }).catch(() => null);
   await carregarCaixa();
@@ -2379,6 +2380,38 @@ async function iniciar(l) {
   montarCasca();
   iniciarInatividade();
   ouvirOrdensCanceladas();
+}
+/* ============================================================================================
+   TREINAMENTO OBRIGATÓRIO (13/12): o caixa só abre depois do treinamento do DATACON (o servidor também recusa abrir o caixa)
+   ============================================================================================ */
+const URL_TREINO = 'https://nexumrh.github.io/TREINAMENTO-DATACON/';
+let playerTreino = null;
+function carregarPlayerTreino() {
+  if (window.TreinoPlayer) return Promise.resolve(window.TreinoPlayer);
+  if (!playerTreino) playerTreino = new Promise((ok, falha) => { const sc = document.createElement('script'); sc.src = URL_TREINO + 'player.js?v=' + Math.floor(Date.now() / 36e5); sc.onload = () => (window.TreinoPlayer ? ok(window.TreinoPlayer) : falha(new Error('Treinamento indisponível.'))); sc.onerror = () => { playerTreino = null; falha(new Error('Não deu para abrir o treinamento. Verifique a internet.')); }; document.head.append(sc); });
+  return playerTreino;
+}
+async function treinoPendente(l) {
+  let tr; try { tr = await api('treinamentoStatus'); } catch { return false; }
+  if (!tr || !tr.exigido || tr.vendasLiberadas) return false;
+  const mods = tr.modulos || [];
+  $('#raiz').innerHTML = `<div class="entrada"><div class="card col" style="max-width:620px">${MARCA()}<h2 style="margin:0">Treinamento obrigatório</h2>
+    <p class="mut" style="margin:0">Antes de usar o DATACON CAIXA, faça o treinamento: cada tela explicada com imagem, seta e voz, e uma prova curta no fim de cada módulo. O sistema guarda onde você parou.</p>
+    ${mods.map((m, k) => `<div class="linha" style="justify-content:space-between;border:1px solid var(--linha,#E2E8F0);border-radius:12px;padding:12px;gap:10px"><div class="col" style="gap:2px"><b>${k + 1}. ${esc(m.titulo)}</b><span class="mut" style="font-size:13px">${m.concluido ? `Aprovado com nota ${esc(m.nota)}` : m.vistos ? `${Math.min(m.vistos, m.passos)} de ${m.passos} telas vistas` : `${m.passos} telas, com prova no final`}</span></div>
+      <button class="btn ${m.concluido ? 'sec' : ''}" data-treino="${esc(m.id)}">${m.concluido ? 'Rever' : m.vistos ? 'Continuar' : 'Começar'}</button></div>`).join('')}
+    <div class="linha"><button class="btn sec" id="trSair">Sair</button></div></div></div>`;
+  $('#trSair').onclick = sair;
+  $$('[data-treino]').forEach((b) => (b.onclick = async () => {
+    b.disabled = true;
+    try {
+      const [P, r] = await Promise.all([carregarPlayerTreino(), api('treinamentoConteudo', { modulo: b.dataset.treino })]);
+      P.abrirPlayer({ modulo: r.modulo, baseVitrine: URL_TREINO, vistos: r.vistos, rotuloFim: 'Concluir',
+        marcarPasso: (passo) => api('treinamentoPasso', { modulo: b.dataset.treino, passo }),
+        concluir: (respostas) => api('treinamentoConcluir', { modulo: b.dataset.treino, respostas }),
+        aoFechar: () => { iniciar(l); } });
+    } catch (e) { toast(e.message, true); b.disabled = false; }
+  }));
+  return true;
 }
 function verificarAcesso() {
   if (!S.empresa) { telaFora('Empresa indisponível', 'Não foi possível abrir o ambiente desta empresa.'); return false; }
